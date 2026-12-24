@@ -61,21 +61,44 @@ The modified exe reports `HashMismatch` for its Authenticode signature.
 
 `vivoControl` is removed entirely, so its ASAR/integrity no longer matters.
 
-## Smoke test status
+## Rebuilt installer (implemented)
 
-- **Launch check passed under Sandboxie-Plus 5.74.1 (`DefaultBox`)**:
+`installer/vivokit.nsi` + `scripts/build-installer.ps1` build a per-user NSIS 3.13
+installer from `work/slim-final`:
 
-  ```powershell
-  & 'C:\Program Files\Sandboxie-Plus\Start.exe' /box:DefaultBox 'C:\dev\vivokit\work\slim-final\pcsuite.exe'
-  ```
+- Installs to `%LOCALAPPDATA%\Programs\vivokit` (`RequestExecutionLevel user`)
+- Copies the slimmed tree, writes `uninstall-vivokit.exe`, Start Menu folder,
+  desktop shortcut and HKCU uninstall registration
+- Uninstaller removes installed files/shortcuts/registry keys and preserves
+  `%APPDATA%\pcsuite` user data
+- Built artifact (ignored): `work/dist/vivokit-setup-7.2.1.0-slim.exe`
+  — 201.0 MiB, SHA-256 `c692532b6f3c2ffaa0c95fcb89b07b145d31d944bf17eea88dc5712d3b314635`
 
-  - After 15 seconds, 4 `pcsuite` processes were running and `Responding=True`
-    (Electron main + helpers); no missing-file or ASAR integrity failure.
-  - Sandboxed app state was created under
-    `C:\Sandbox\admin\DefaultBox\user\current\AppData\Roaming\pcsuite`
-    (`config.json`, `log\...`); process was then terminated.
-  - The earlier launch failure was only an invalid parameter: the non-existent
-    box name `/box:VivoKitTest`; use an existing box such as `DefaultBox`.
-- Not yet verified: device connection / file transfer / album functional flow,
-  and actual driver or service installation (those belong to the NSIS rebuild
-  phase).
+### Verification evidence (Sandboxie-Plus `DefaultBox`, unattended)
+
+1. Silent install: `Start.exe /box:DefaultBox /wait ...vivokit-setup-7.2.1.0-slim.exe /S`
+   (`Start.exe /wait` returns early; polled until installer exited)
+   - Installed `451 files, 724.3 MiB` (450 payload + `uninstall-vivokit.exe`)
+   - Desktop `vivokit.lnk`, Start Menu `vivokit` folder and uninstaller present
+2. Launch installed app: `Start.exe /box:DefaultBox C:\Users\admin\AppData\Local\Programs\vivokit\pcsuite.exe`
+   - After 15s: 4 `pcsuite` processes, all `Responding=True`
+   - Sandboxed `AppData\Roaming\pcsuite\config.json` and `Crashpad` created
+3. Silent uninstall: `Start.exe /box:DefaultBox C:\Users\admin\AppData\Local\Programs\vivokit\uninstall-vivokit.exe /S`
+   - Installed directory removed; desktop/Start Menu shortcuts removed
+   - No leftover uninstaller/app processes
+   - `AppData\Roaming\pcsuite\config.json` preserved as designed
+
+## Remaining manual / decision items
+
+- **Drivers & services**: the rebuilt installer only copies files. It does not
+  register `vivoesService`, `vdfs`/Dokan, USB drivers or shell extensions.
+  Decision needed: recover original NSIS driver actions, or let users run
+  `drivers\x64\install.exe` / installer-time optional step manually. Device
+  connection/file transfer could not be validated without these.
+- **Functional device test**: need a real phone (USB/Wi-Fi) to verify device
+  connection, file transfer, album/file management UI flows; sandbox launch only
+  proves the app starts with the repacked ASAR.
+- **Packed `node_modules` pruning**: intentionally untouched until runtime
+  dependency audit is done (`pinyin`, `pdf-lib`, `jspdf`, `vconsole`, etc.).
+- **Authenticode signing**: rebuilt `pcsuite.exe`/installer are unsigned or
+  local-self-signed only; SmartScreen warnings are expected.
