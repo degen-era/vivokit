@@ -63,8 +63,19 @@ The modified exe reports `HashMismatch` for its Authenticode signature.
 
 ## Smoke test status
 
-- Pending. `Start.exe /box:...` from Sandboxie-Plus opened an interactive
-  prompt and did not start the app non-interactively, so no automated launch
-  result is claimed yet. Use Windows Sandbox with a logon script or a
-  disposable VM to verify `work/slim-final/pcsuite.exe` stays running and the
-  retained features start without missing-file errors.
+- **Launch check passed under Sandboxie-Plus 5.74.1 (`DefaultBox`)**:
+
+  ```powershell
+  & 'C:\Program Files\Sandboxie-Plus\Start.exe' /box:DefaultBox 'C:\dev\vivokit\work\slim-final\pcsuite.exe'
+  ```
+
+  - After 15 seconds, 4 `pcsuite` processes were running and `Responding=True`
+    (Electron main + helpers); no missing-file or ASAR integrity failure.
+  - Sandboxed app state was created under
+    `C:\Sandbox\admin\DefaultBox\user\current\AppData\Roaming\pcsuite`
+    (`config.json`, `log\...`); process was then terminated.
+  - The earlier launch failure was only an invalid parameter: the non-existent
+    box name `/box:VivoKitTest`; use an existing box such as `DefaultBox`.
+- Not yet verified: device connection / file transfer / album functional flow,
+  and actual driver or service installation (those belong to the NSIS rebuild
+  phase).
