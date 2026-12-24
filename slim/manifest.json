@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "source": {
+    "product": "vivo办公套件",
+    "productId": "pcsuite",
+    "version": "7.2.1.0",
+    "edition": "cn",
+    "installer": "pcsuite_setup_v7.2.1.0-cn_1797241034510.exe",
+    "size": 476573080,
+    "sha256": "cacf7c31901644bf1a63bd48fcf12f29fe864878f99e9968f253dcd123432f62"
+  },
+  "target": {
+    "name": "vivokit",
+    "keep": [
+      "interconnect: device connection and file transfer only",
+      "account service",
+      "album and file management"
+    ],
+    "removeFeatures": [
+      "screen casting",
+      "multi-screen collaboration / extended screen",
+      "remote control",
+      "auto-update and promotions",
+      "analytics / telemetry",
+      "overseas assets and unused locales",
+      "vivoBackup / RecordSync / AI summary",
+      "skills, phonecall, notes / AI modules"
+    ]
+  },
+  "rules": [
+    {
+      "id": "remove-vivoControl",
+      "action": "remove",
+      "target": "vivoControl",
+      "status": "approved",
+      "reason": "Remote control component (main app, remote service/watch, drag helper, guide assets). Out of retained scope."
+    },
+    {
+      "id": "remove-vivoExtScreen",
+      "action": "remove",
+      "target": "vivoExtScreen",
+      "status": "approved",
+      "reason": "Extended screen / multi-screen collaboration. Out of retained scope."
+    },
+    {
+      "id": "remove-vivoScreen",
+      "action": "remove",
+      "target": "vivoScreen",
+      "status": "approved",
+      "reason": "Screen casting / mirroring. Out of retained scope."
+    },
+    {
+      "id": "remove-phonecall",
+      "action": "remove",
+      "target": "phonecall",
+      "status": "approved",
+      "reason": "Phone call feature. Out of retained scope."
+    },
+    {
+      "id": "remove-skills",
+      "action": "remove",
+      "target": "skills",
+      "status": "approved",
+      "reason": "AI notes skill. Out of retained scope."
+    },
+    {
+      "id": "remove-overseas-apk",
+      "action": "remove",
+      "target": "updateApk/pcsuite-oversea.apk",
+      "status": "approved",
+      "reason": "Overseas phone companion APK, unused in CN build."
+    },
+    {
+      "id": "trim-driver-arch",
+      "action": "remove",
+      "target": "drivers/arm",
+      "status": "approved",
+      "reason": "ARM driver binaries are not used on Windows x86/x64 hosts."
+    },
+    {
+      "id": "trim-driver-arch-arm64",
+      "action": "remove",
+      "target": "drivers/arm64",
+      "status": "approved",
+      "reason": "ARM64 driver binaries are not used on Windows x86/x64 hosts."
+    },
+    {
+      "id": "trim-pdb-symbols",
+      "action": "remove",
+      "target": "resources/app.asar.unpacked/**/*.pdb",
+      "status": "approved",
+      "reason": "Debug symbols only; not loaded at runtime."
+    },
+    {
+      "id": "trim-unpacked-build-logs",
+      "action": "remove",
+      "target": "resources/app.asar.unpacked/**/*.tlog",
+      "status": "approved",
+      "reason": "MSVC build logs; not loaded at runtime."
+    },
+    {
+      "id": "trim-unpacked-build-state",
+      "action": "remove",
+      "target": "resources/app.asar.unpacked/**/*.lastbuildstate",
+      "status": "approved",
+      "reason": "MSVC build state; not loaded at runtime."
+    },
+    {
+      "id": "trim-root-locales",
+      "action": "keep-only",
+      "target": "locales",
+      "keep": ["zh-CN.pak", "zh-TW.pak", "en-US.pak", "en-GB.pak"],
+      "status": "approved",
+      "reason": "Keep Simplified/Traditional Chinese and English UI locales only; drop 51 other Chromium locales."
+    },
+    {
+      "id": "pending-vivoCamera",
+      "action": "remove",
+      "target": "vivoCamera",
+      "status": "pending",
+      "reason": "Phone camera sharing / virtual camera sidecar (vCamera.exe, VivoCastSDK). Not in retained scope but confirm whether you use phone-as-webcam."
+    },
+    {
+      "id": "pending-vivorelay",
+      "action": "remove",
+      "target": "vivorelay",
+      "status": "pending",
+      "reason": "Relay/clipboard helper process. Confirm dependency after remote/multi-screen removal."
+    },
+    {
+      "id": "pending-SyncService",
+      "action": "remove",
+      "target": "SyncService",
+      "status": "pending",
+      "reason": "Data sync / backup / RecordSync service (includes vivoBackup.exe). Likely unused by retained scope; verify file transfer and album do not depend on it."
+    },
+    {
+      "id": "pending-updateApk-rest",
+      "action": "remove",
+      "target": "updateApk",
+      "status": "pending",
+      "reason": "Remaining phone companion APKs (pcsuite.apk, connbase.apk) may be needed for connecting older phones; confirm before removing."
+    },
+    {
+      "id": "pending-libs",
+      "action": "remove",
+      "target": "libs",
+      "status": "pending",
+      "reason": "Qt5/ffmpeg/Poco runtime shared by removed sidecars; verify vivoesService/vdfs/remaining helpers do not load it before removing."
+    },
+    {
+      "id": "pending-drivers-x86",
+      "action": "remove",
+      "target": "drivers/x86",
+      "status": "pending",
+      "reason": "32-bit host drivers. Keep if 32-bit Windows support is required."
+    },
+    {
+      "id": "pending-vbs",
+      "action": "remove",
+      "target": "vbs",
+      "status": "pending",
+      "reason": "Registry helper scripts used by the vendor installer/uninstaller; decide after NSIS rewrite."
+    },
+    {
+      "id": "pending-update-exe",
+      "action": "remove",
+      "target": "update.exe",
+      "status": "pending",
+      "reason": "Vendor auto-updater; replaced by rebuilt installer."
+    },
+    {
+      "id": "pending-pcsuite-underscore",
+      "action": "remove",
+      "target": "pcsuite_.exe",
+      "status": "pending",
+      "reason": "Vendor helper executable; confirm its role before removing."
+    },
+    {
+      "id": "pending-uninst-exe",
+      "action": "remove",
+      "target": "uninst.exe",
+      "status": "pending",
+      "reason": "Vendor NSIS uninstaller; replaced by rebuilt installer's uninstaller."
+    }
+  ],
+  "asarCandidates": {
+    "status": "pending",
+    "note": "Applied in the asar repack phase, not by apply-slim.ps1 yet.",
+    "rules": [
+      { "path": "dist/electron/static/tinymce", "sizeMiB": 38.9, "reason": "Notes rich-text editor, not retained" },
+      { "path": "dist/electron/media/ai-thinking--mp4.mp4", "sizeMiB": 9.8, "reason": "AI thinking animation" },
+      { "path": "dist/electron/media/*-ex-*", "reason": "Overseas guide videos" },
+      { "path": "dist/electron/media/extended-screen-*", "reason": "Extended-screen guides" },
+      { "path": "dist/electron/media/coordination-*", "reason": "Multi-screen collaboration guides" },
+      { "path": "dist/electron/ai-talk", "sizeMiB": 0.36, "reason": "AI talk assets" },
+      { "path": "dist/electron/app-modules-note.js", "sizeMiB": 1.68, "reason": "Notes module chunk" },
+      { "path": "dist/electron/note-toolbar.js", "sizeMiB": 0.61, "reason": "Notes toolbar chunk" },
+      { "path": "dist/electron/locales (non zh/en)", "sizeMiB": 2.5, "reason": "Unused renderer locales" },
+      { "path": "node_modules (packed, unused deps)", "reason": "Needs dependency audit: pinyin, pdf-lib, jspdf, vconsole, etc." }
+    ]
+  }
+}
