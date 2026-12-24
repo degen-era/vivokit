@@ -1,0 +1,32 @@
+# Proprietary vendor installers / extracted binaries (user-supplied, never committed)
+*.exe
+*.dll
+*.msi
+*.node
+*.pdb
+*.lib
+*.asar
+*.asar.unpacked/
+*.udf
+
+# Local working directories
+/work/
+/vendor/
+/dist/
+/out/
+/tools/
+/test-output/
+
+# Archives / media payloads
+*.7z
+*.zip
+*.cab
+*.mp4
+*.apk
+
+# Logs & editor noise
+*.log
+*.tmp
+.vs/
+.idea/
+.vscode/
