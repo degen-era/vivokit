@@ -49,7 +49,22 @@ Do not run the vendor installer directly on the development host.
 ## ASAR integrity
 
 `pcsuite.exe` contains an `ELECTRONASARINTEGRITY` resource for
-`resources\app.asar` with the SHA-256 of the packed archive. After repacking the
-ASAR, that 64-hex-character value must be replaced (same length) and the launch
-must be verified in the sandbox. `vivoControl` is removed entirely, so its
-ASAR/integrity no longer matters.
+`resources\app.asar`. The stored value is the SHA-256 of the **raw ASAR JSON
+header buffer** (`jsonLength` bytes starting at file offset 16), not the SHA-256
+of the whole archive. Verified against the original CN build:
+`sha256(header JSON) = 8f1e87f5d61887562396368d05952933baaa236fd9e1d45842de38a02f67f194`.
+
+`scripts/repack-app.mjs` recomputes the header hash after repacking, replaces
+the 64-hex-character value in `pcsuite.exe` (same length, 1 occurrence; hash
+became `0eb42cf0…`), and copies the result to `work/repacked/` / `work/slim-final/`.
+The modified exe reports `HashMismatch` for its Authenticode signature.
+
+`vivoControl` is removed entirely, so its ASAR/integrity no longer matters.
+
+## Smoke test status
+
+- Pending. `Start.exe /box:...` from Sandboxie-Plus opened an interactive
+  prompt and did not start the app non-interactively, so no automated launch
+  result is claimed yet. Use Windows Sandbox with a logon script or a
+  disposable VM to verify `work/slim-final/pcsuite.exe` stays running and the
+  retained features start without missing-file errors.

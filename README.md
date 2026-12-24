@@ -3,9 +3,10 @@
 Local-first tooling for slimming down **vivo Office Kit (vivo办公套件) PC Suite
 7.2.1.0-cn** and rebuilding a trimmed installer.
 
-> **Status:** baseline tooling is in place (repo bootstrap, read-only audit,
-> unpack/verify, ASAR pack/verify/extract, preview/stage slimming, synthetic
-> tests). The ASAR repack patch and NSIS installer rebuild are the next phase —
+> **Status:** local tooling covers repo bootstrap, audit, unpack/verify, ASAR
+> pack/verify/extract, approved slimming, ASAR pruning/repack and
+> `ELECTRONASARINTEGRITY` patching (`work/slim-final` = 724.2 MiB, −52.8% vs
+> baseline). Next: smoke test in Windows Sandbox and rebuild the NSIS installer —
 > see `docs/slimming.md` and `docs/installer-rebuild.md`.
 >
 > This repository is source-only and local-first. It does **not** contain, and
@@ -74,6 +75,9 @@ pwsh -File scripts/apply-slim.ps1
 
 # 5. stage the kept tree into ignored work/build (copies; source untouched)
 pwsh -File scripts/apply-slim.ps1 -Apply
+
+# 5b. repack ASAR, prune assets, patch ELECTRONASARINTEGRITY, materialize final tree
+node scripts/repack-app.mjs
 
 # 6. ASAR tooling and tests
 node scripts/asar.mjs verify <archive.asar>

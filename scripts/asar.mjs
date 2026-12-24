@@ -7,7 +7,7 @@
 //   node scripts/asar.mjs stats  <archive.asar> [--depth <n>] [--json]
 //   node scripts/asar.mjs verify <archive.asar>
 //   node scripts/asar.mjs extract <archive.asar> <outDir> [--filter <prefix>] [--force]
-//   node scripts/asar.mjs pack   <srcDir> <out.asar> [--unpack "<glob,glob>"] [--force]
+//   node scripts/asar.mjs pack   <srcDir> <out.asar> [--unpack "<glob,glob>"] [--unpack-file <list.txt>] [--force]
 //
 // All commands are read-only unless an output path is explicitly given.
 
@@ -318,7 +318,12 @@ function cmdPack(srcDir, outAsar, opts) {
   if (fs.existsSync(`${outAsar}.unpacked`) && !opts.force) {
     throw new Error(`Unpacked output dir exists: ${outAsar}.unpacked (use --force to overwrite)`);
   }
-  const unpackPatterns = String(opts.unpack || '').split(',').map((s) => s.trim()).filter(Boolean).map(globToRegex);
+  const patternStrings = String(opts.unpack || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (opts['unpack-file']) {
+    const lines = fs.readFileSync(opts['unpack-file'], 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    patternStrings.push(...lines);
+  }
+  const unpackPatterns = patternStrings.map(globToRegex);
   const unpackDir = `${outAsar}.unpacked`;
   let outHeader = { files: {} };
   const dataTmpPath = `${outAsar}.data-${process.pid}.tmp`;

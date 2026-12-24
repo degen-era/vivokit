@@ -50,24 +50,33 @@ Result of the local `-Apply -Force` run:
 
 No `pending` slimming decisions remain outside the ASAR candidates below.
 
-## ASAR candidates (pending, require repack phase)
+## ASAR pruning (applied by `scripts/repack-app.mjs`)
 
-| Path | Size | Reason |
-|---|---:|---|
-| `dist/electron/static/tinymce` | 38.9 MiB | Notes rich-text editor, out of scope |
-| `dist/electron/media/ai-thinking--mp4.mp4` | 9.8 MiB | AI thinking animation |
-| `dist/electron/media/*-ex-*`, `extended-screen-*`, `coordination-*` | ~2–3 MiB | Overseas / extended-screen / multi-screen guides |
-| `dist/electron/ai-talk` | 0.36 MiB | AI talk assets |
-| `dist/electron/app-modules-note.js`, `note-toolbar.js` | 2.3 MiB | Notes chunks |
-| `dist/electron/locales` (non zh/en) | ~2.5 MiB | Unused renderer locales |
-| packed `node_modules` (`pinyin`, `pdf-lib`, `jspdf`, `vconsole`, …) | up to ~40 MiB | Requires dependency audit and renderer rebuild validation |
+`work/build/resources/app.asar` + its `.unpacked` directory were rebuilt into
+`work/repacked/` (and materialized as `work/slim-final/`):
 
-Note: many header entries are marked `unpacked: true` in the ASAR index but are not
-present on disk (e.g. `electron-dragfile/3rd`, `media-player/3rd`, `vcam/ShareLib`).
-They are build leftovers in the index and should be dropped when repacking.
+- Pruned: **455 files, 58.2 MiB**
+  - `dist/electron/static/tinymce` (notes editor): 354 files, 38.9 MiB
+  - `dist/electron/media/ai-thinking--mp4.mp4`: 9.8 MiB
+  - `dist/electron/media/*-ex-*`: 4 files, 3.1 MiB
+  - `dist/electron/media/*coordination*`: 11 files, 0.5 MiB
+  - `dist/electron/media/extended-screen-*`: 4 files, 0.2 MiB
+  - `dist/electron/ai-talk`: 3 files, 0.4 MiB
+  - `dist/electron/app-modules-note.js`, `note-toolbar.js`: 2 files, 2.3 MiB
+  - `dist/electron/locales`: dropped 76 locale dirs; kept `en_GB`, `en_US`, `zh_CN`, `zh_HK`, `zh_TW`
+- Dropped stale index entries: declared unpacked entries 5,595 → only the 268
+  actual unpacked files were kept; header entries 28,939 → 23,157.
+- Repacked ASAR: 420,749,082 → 358,244,630 bytes; `asar.mjs verify` passes
+  (22,889 packed + 268 unpacked, 0 failed).
+- `pcsuite.exe` `ELECTRONASARINTEGRITY` patched: SHA-256 over the raw ASAR JSON
+  header changed from `8f1e87f5…` to `0eb42cf0…` (1 occurrence). The exe is
+  naturally unsigned afterwards (`HashMismatch`).
+- `work/slim-final/`: **450 files, 724.2 MiB** (from 1,533.4 MiB baseline;
+  −52.8%). `node_modules` inside the ASAR is intentionally untouched pending
+  a runtime dependency audit.
 
 ## Next steps
 
-1. Repack `resources/app.asar` with ASAR candidates pruned, update
-   `ELECTRONASARINTEGRITY` in `pcsuite.exe`, and smoke test on a clean VM/Sandbox.
+1. Smoke-test `work/slim-final/pcsuite.exe` in Windows Sandbox / a disposable VM
+   (confirm Electron accepts the repacked ASAR and retained features start).
 2. Rebuild the installer with NSIS (see [`installer-rebuild.md`](installer-rebuild.md)).

@@ -43,7 +43,10 @@ Observed from the locally unpacked CN installer (no vendor binaries in this repo
   - `media` (15 MiB) — guide videos including AI-thinking, extended-screen, coordination, `-ex` variants
 - Build switch: `resources/build-config.json` and `dist/electron/build-config.json` (`IS_EXPORT`, `CHANNEL_CODE`).
 - Packed ASAR is 401 MiB; integrity metadata is SHA-256 whole-file + 4 MiB block hashes (optional in `vivoControl` asar, present for all files in root asar).
-- `pcsuite.exe` embeds `ELECTRONASARINTEGRITY` for `resources\app.asar`; after repacking the asar this hash must be updated (and the exe re-signed or left unsigned) before the app will accept the archive.
+- `pcsuite.exe` embeds `ELECTRONASARINTEGRITY` for `resources\app.asar`; the
+  value is the SHA-256 of the raw ASAR JSON header. After repacking the asar
+  this value must be updated (and the exe re-signed or left unsigned) before
+  the app will accept the archive.
 
 ## CN vs EX 7.2.2.0 (context for slimming)
 

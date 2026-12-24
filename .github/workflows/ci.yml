@@ -19,9 +19,9 @@ jobs:
       - name: Validate manifest JSON
         shell: pwsh
         run: Get-Content slim/manifest.json -Raw | ConvertFrom-Json | Out-Null
-      - name: Check asar tool syntax
+      - name: Check JS tool syntax
         shell: pwsh
-        run: node --check scripts/asar.mjs
+        run: node --check scripts/asar.mjs; node --check scripts/repack-app.mjs
       - name: Run asar tests
         shell: pwsh
         run: node --test tests/

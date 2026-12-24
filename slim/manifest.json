@@ -109,7 +109,12 @@
       "id": "trim-root-locales",
       "action": "keep-only",
       "target": "locales",
-      "keep": ["zh-CN.pak", "zh-TW.pak", "en-US.pak", "en-GB.pak"],
+      "keep": [
+        "zh-CN.pak",
+        "zh-TW.pak",
+        "en-US.pak",
+        "en-GB.pak"
+      ],
       "status": "approved",
       "reason": "Keep Simplified/Traditional Chinese and English UI locales only; drop 51 other Chromium locales."
     },
@@ -146,21 +151,50 @@
       "action": "keep-only",
       "target": "libs",
       "keep": [
-        "PcsuiteConnectSDK.dll", "PocoFoundation.dll", "PocoNet.dll", "Qt5Core.dll", "Qt5Network.dll",
-        "api-ms-win-core-com-l1-1-0.dll", "api-ms-win-core-debug-l1-1-0.dll", "api-ms-win-core-errorhandling-l1-1-0.dll",
-        "api-ms-win-core-file-l1-1-0.dll", "api-ms-win-core-handle-l1-1-0.dll", "api-ms-win-core-heap-l1-1-0.dll",
-        "api-ms-win-core-heap-l2-1-0.dll", "api-ms-win-core-libraryloader-l1-2-0.dll", "api-ms-win-core-localization-l1-2-0.dll",
-        "api-ms-win-core-memory-l1-1-0.dll", "api-ms-win-core-processenvironment-l1-1-0.dll",
-        "api-ms-win-core-processthreads-l1-1-0.dll", "api-ms-win-core-profile-l1-1-0.dll",
-        "api-ms-win-core-rtlsupport-l1-1-0.dll", "api-ms-win-core-string-l1-1-0.dll",
-        "api-ms-win-core-string-obsolete-l1-1-0.dll", "api-ms-win-core-synch-l1-1-0.dll",
-        "api-ms-win-core-synch-l1-2-0.dll", "api-ms-win-core-sysinfo-l1-1-0.dll", "api-ms-win-core-threadpool-l1-2-0.dll",
-        "api-ms-win-crt-conio-l1-1-0.dll", "api-ms-win-crt-convert-l1-1-0.dll", "api-ms-win-crt-environment-l1-1-0.dll",
-        "api-ms-win-crt-filesystem-l1-1-0.dll", "api-ms-win-crt-heap-l1-1-0.dll", "api-ms-win-crt-locale-l1-1-0.dll",
-        "api-ms-win-crt-math-l1-1-0.dll", "api-ms-win-crt-runtime-l1-1-0.dll", "api-ms-win-crt-stdio-l1-1-0.dll",
-        "api-ms-win-crt-string-l1-1-0.dll", "api-ms-win-crt-time-l1-1-0.dll", "api-ms-win-crt-utility-l1-1-0.dll",
-        "api-ms-win-security-base-l1-1-0.dll", "concrt140.dll", "libeay32.dll", "msvcp140.dll", "sqlite3.dll",
-        "ssleay32.dll", "vcruntime140.dll"
+        "PcsuiteConnectSDK.dll",
+        "PocoFoundation.dll",
+        "PocoNet.dll",
+        "Qt5Core.dll",
+        "Qt5Network.dll",
+        "api-ms-win-core-com-l1-1-0.dll",
+        "api-ms-win-core-debug-l1-1-0.dll",
+        "api-ms-win-core-errorhandling-l1-1-0.dll",
+        "api-ms-win-core-file-l1-1-0.dll",
+        "api-ms-win-core-handle-l1-1-0.dll",
+        "api-ms-win-core-heap-l1-1-0.dll",
+        "api-ms-win-core-heap-l2-1-0.dll",
+        "api-ms-win-core-libraryloader-l1-2-0.dll",
+        "api-ms-win-core-localization-l1-2-0.dll",
+        "api-ms-win-core-memory-l1-1-0.dll",
+        "api-ms-win-core-processenvironment-l1-1-0.dll",
+        "api-ms-win-core-processthreads-l1-1-0.dll",
+        "api-ms-win-core-profile-l1-1-0.dll",
+        "api-ms-win-core-rtlsupport-l1-1-0.dll",
+        "api-ms-win-core-string-l1-1-0.dll",
+        "api-ms-win-core-string-obsolete-l1-1-0.dll",
+        "api-ms-win-core-synch-l1-1-0.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "api-ms-win-core-sysinfo-l1-1-0.dll",
+        "api-ms-win-core-threadpool-l1-2-0.dll",
+        "api-ms-win-crt-conio-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-security-base-l1-1-0.dll",
+        "concrt140.dll",
+        "libeay32.dll",
+        "msvcp140.dll",
+        "sqlite3.dll",
+        "ssleay32.dll",
+        "vcruntime140.dll"
       ],
       "status": "approved",
       "reason": "Keep only the runtime DLLs needed by retained vdfsPlugin/vivorelay/vivoesService (PE import closure, 44 files, 11.9 MiB); drop unused Qt/ffmpeg/opengl/Poco DLLs (66.3 MiB)."
@@ -201,20 +235,59 @@
       "reason": "Vendor NSIS uninstaller; rebuilt installer provides its own."
     }
   ],
-  "asarCandidates": {
-    "status": "pending",
-    "note": "Applied in the asar repack phase, not by apply-slim.ps1 yet.",
-    "rules": [
-      { "path": "dist/electron/static/tinymce", "sizeMiB": 38.9, "reason": "Notes rich-text editor, not retained" },
-      { "path": "dist/electron/media/ai-thinking--mp4.mp4", "sizeMiB": 9.8, "reason": "AI thinking animation" },
-      { "path": "dist/electron/media/*-ex-*", "reason": "Overseas guide videos" },
-      { "path": "dist/electron/media/extended-screen-*", "reason": "Extended-screen guides" },
-      { "path": "dist/electron/media/coordination-*", "reason": "Multi-screen collaboration guides" },
-      { "path": "dist/electron/ai-talk", "sizeMiB": 0.36, "reason": "AI talk assets" },
-      { "path": "dist/electron/app-modules-note.js", "sizeMiB": 1.68, "reason": "Notes module chunk" },
-      { "path": "dist/electron/note-toolbar.js", "sizeMiB": 0.61, "reason": "Notes toolbar chunk" },
-      { "path": "dist/electron/locales (non zh/en)", "sizeMiB": 2.5, "reason": "Unused renderer locales" },
-      { "path": "node_modules (packed, unused deps)", "reason": "Needs dependency audit: pinyin, pdf-lib, jspdf, vconsole, etc." }
-    ]
+  "asar": {
+    "status": "approved",
+    "note": "Applied by scripts/repack-app.mjs. Paths are relative to the ASAR root. Unpacked header entries missing on disk are dropped automatically.",
+    "prune": [
+      {
+        "id": "remove-tinymce",
+        "glob": "dist/electron/static/tinymce/**",
+        "reason": "Notes rich-text editor assets (out of scope)"
+      },
+      {
+        "id": "remove-ai-media",
+        "glob": "dist/electron/media/ai-thinking--mp4.mp4",
+        "reason": "AI thinking animation"
+      },
+      {
+        "id": "remove-ex-media",
+        "glob": "dist/electron/media/*-ex-*",
+        "reason": "Overseas guide videos"
+      },
+      {
+        "id": "remove-extended-screen-media",
+        "glob": "dist/electron/media/extended-screen-*",
+        "reason": "Extended-screen / multi-screen guide videos"
+      },
+      {
+        "id": "remove-coordination-media",
+        "glob": "dist/electron/media/*coordination*",
+        "reason": "Multi-screen collaboration guide videos"
+      },
+      {
+        "id": "remove-ai-talk",
+        "glob": "dist/electron/ai-talk/**",
+        "reason": "AI talk assets"
+      },
+      {
+        "id": "remove-note-chunks",
+        "paths": [
+          "dist/electron/app-modules-note.js",
+          "dist/electron/note-toolbar.js"
+        ],
+        "reason": "Notes feature chunks"
+      }
+    ],
+    "rendererLocales": {
+      "path": "dist/electron/locales",
+      "keep": [
+        "en_GB",
+        "en_US",
+        "zh_CN",
+        "zh_HK",
+        "zh_TW"
+      ]
+    },
+    "keepNodeModules": true
   }
 }
