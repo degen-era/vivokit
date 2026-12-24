@@ -1,0 +1,55 @@
+# Installer rebuild notes (3B)
+
+Status: **not implemented yet** — this file records findings and the intended
+approach. No vendor binaries are stored in the repository.
+
+## Findings
+
+- The vendor setup is an **NSIS** executable (strings: `NullsoftInst`,
+  `NSIS_Error`, `verifying installer`, `verifying installer: %d%%`).
+- Layout: PE/NSIS stub (~101 KB) → embedded 7z LZMA2 archive → ~440 KB
+  high-entropy NSIS data block → Authenticode table (10,560 bytes).
+- `7z l` lists the payload as a 7z archive with 2,527 entries; the tail block
+  is not plain 7z and appears encrypted/compressed.
+- The extracted payload has no NSIS script source. Installation behaviour
+  (registry keys, services, drivers, shortcuts, scheduled tasks) must be
+  recovered by a combination of static inspection and a traced install.
+
+## Local test environment
+
+Available on this machine: **Windows Sandbox** and **Sandboxie-Plus**.
+Use them (or a disposable VM) to run the vendor installer and observe:
+
+- files created/modified outside the install directory
+- registry keys (HKCU/HKLM), services, drivers, firewall rules, scheduled tasks
+- shortcuts, startup entries, uninstall registration
+- which services/processes the retained features actually start (to resolve the
+  pending `SyncService`, `vivorelay`, `libs`, `vivoCamera` questions)
+
+Do not run the vendor installer directly on the development host.
+
+## Intended rebuild
+
+1. Recover the install action list; record it as text in `installer/`.
+2. Write a new NSIS 3.x script that:
+   - installs only the slimmed file set produced by `scripts/apply-slim.ps1`
+     (plus ASAR repack phase)
+   - registers only the services/drivers needed by retained features
+     (`vivoesService`, `vdfs`/Dokan, ADB/device drivers as required)
+   - does not register `vivoControl` services, updater, telemetry or vendor
+     uninstall remnants
+   - creates its own uninstaller
+3. `scripts/build-installer.ps1` takes the user-supplied CN installer, verifies
+   its hash, extracts into `work/`, applies the slim manifest, repacks the ASAR,
+   patches the ASAR integrity hash in `pcsuite.exe`, and compiles the new NSIS
+   installer from `installer/`.
+4. Signing: output is unsigned by default; a local self-signed certificate may
+   be used for testing only. Never reuse the vendor signature.
+
+## ASAR integrity
+
+`pcsuite.exe` contains an `ELECTRONASARINTEGRITY` resource for
+`resources\app.asar` with the SHA-256 of the packed archive. After repacking the
+ASAR, that 64-hex-character value must be replaced (same length) and the launch
+must be verified in the sandbox. `vivoControl` is removed entirely, so its
+ASAR/integrity no longer matters.

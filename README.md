@@ -3,9 +3,14 @@
 Local-first tooling for slimming down **vivo Office Kit (vivo办公套件) PC Suite
 7.2.1.0-cn** and rebuilding a trimmed installer.
 
-> **Status:** work in progress. This repository is source-only and local-first.
-> It does **not** contain, and must never contain, vivo binaries, installers,
-> extracted vendor files or rebuilt packages.
+> **Status:** baseline tooling is in place (repo bootstrap, read-only audit,
+> unpack/verify, ASAR pack/verify/extract, preview/stage slimming, synthetic
+> tests). The ASAR repack patch and NSIS installer rebuild are the next phase —
+> see `docs/slimming.md` and `docs/installer-rebuild.md`.
+>
+> This repository is source-only and local-first. It does **not** contain, and
+> must never contain, vivo binaries, installers, extracted vendor files or
+> rebuilt packages.
 
 ## Scope
 
@@ -54,16 +59,44 @@ tests/                synthetic fixtures and unit tests
 
 ## Local workflow
 
-1. Put the original `pcsuite_setup_v7.2.1.0-cn_*.exe` in the repository root
-   (or pass its path) and verify it with `scripts/verify-installer.ps1`.
-2. Unpack into the ignored `work/` directory with `scripts/unpack.ps1`.
-3. Run the audit / preview slimming plan (`scripts/apply-slim.ps1`, dry run by
-   default). Real deletion requires an explicit confirmation flag.
-4. Build a trimmed installer locally with `scripts/build-installer.ps1`.
+```powershell
+# 1. verify the user-supplied CN installer (read-only, hash pinned in slim/manifest.json)
+pwsh -File scripts/verify-installer.ps1
+
+# 2. unpack into ignored work/cn-7.2.1.0 (requires 7-Zip on PATH)
+pwsh -File scripts/unpack.ps1
+
+# 3. read-only size audit (optionally write a markdown report)
+pwsh -File scripts/audit.ps1 -OutFile docs/audit-7.2.1.0-cn.md
+
+# 4. preview approved/pending slimming rules (no writes)
+pwsh -File scripts/apply-slim.ps1
+
+# 5. stage the kept tree into ignored work/build (copies; source untouched)
+pwsh -File scripts/apply-slim.ps1 -Apply
+
+# 6. ASAR tooling and tests
+node scripts/asar.mjs verify <archive.asar>
+node --test tests/
+```
+
+- `scripts/apply-slim.ps1` only applies `approved` rules; `pending` items are
+  listed for an explicit decision. It never mutates the unpacked source; the
+  generated `work/build` copy can be replaced only with `-Force`.
+- Installer rebuild testing uses **Windows Sandbox** or **Sandboxie-Plus** (or a
+  disposable VM) so the vendor installer's services/drivers never touch the
+  development host.
 
 All scripts default to read-only preview mode. Deleting or overwriting
 anything requires an explicit confirmation switch; partial scan failures abort
 instead of being treated as empty.
+
+## Documentation
+
+- [`docs/architecture.md`](docs/architecture.md) — installed layout and component map
+- [`docs/audit-7.2.1.0-cn.md`](docs/audit-7.2.1.0-cn.md) — generated size audit
+- [`docs/slimming.md`](docs/slimming.md) — approved/pending slimming decisions
+- [`docs/installer-rebuild.md`](docs/installer-rebuild.md) — NSIS findings and rebuild plan
 
 ## License
 
