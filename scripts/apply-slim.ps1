@@ -104,10 +104,17 @@ foreach ($rule in @($m.rules)) {
         continue
     }
     $bytes = 0L
-    if ($rule.status -eq 'approved') { $targetSet = $approvedRemove } else { $targetSet = $pendingRemove }
+    $targetSet = $null
+    if ($rule.status -eq 'approved') { $targetSet = $approvedRemove }
+    elseif ($rule.status -eq 'pending') { $targetSet = $pendingRemove }
     foreach ($rel in $r.Files) {
         if ($rel -eq '.unpacked.json') { continue }
-        if ($targetSet.Add($rel)) {
+        if ($null -ne $targetSet) {
+            if ($targetSet.Add($rel)) {
+                $f = $allFiles | Where-Object { $_.Rel -eq $rel } | Select-Object -First 1
+                if ($f) { $bytes += $f.Size }
+            }
+        } else {
             $f = $allFiles | Where-Object { $_.Rel -eq $rel } | Select-Object -First 1
             if ($f) { $bytes += $f.Size }
         }

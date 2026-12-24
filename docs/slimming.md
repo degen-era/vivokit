@@ -26,28 +26,29 @@ rules are shown in the preview and require an explicit decision.
 | `trim-driver-arch*` | `drivers/arm`, `drivers/arm64` | 10 | 2.0 MiB | Non-Windows-host drivers |
 | `trim-pdb-symbols` | `resources/app.asar.unpacked/**/*.pdb` | 6 | 80.0 MiB | Debug symbols |
 | `trim-root-locales` | `locales/` keep `zh-CN`, `zh-TW`, `en-US`, `en-GB` | 51 | 25.1 MiB | Unused Chromium locales |
+| `remove-vivoCamera` | `vivoCamera/` | 29 | 36.4 MiB | Phone camera sharing / virtual camera sidecar |
+| `remove-SyncService` | `SyncService/` | 625 | 38.4 MiB | Data sync / backup / RecordSync service |
+| `trim-libs-runtime` | `libs/` keep 44 runtime DLLs needed by retained `vdfsPlugin`/`vivorelay`/`vivoesService` | 63 | 66.3 MiB | PE import closure: drop unused Qt5/ffmpeg/opengl/Poco DLLs; ~11.9 MiB kept |
+| `remove-drivers-x86` | `drivers/x86` | 15 | 17.8 MiB | 32-bit host drivers |
+| `remove-vbs` | `vbs/` | 13 | <0.1 MiB | Vendor registry helper scripts |
+| `remove-update-exe` | `update.exe` | 1 | 3.5 MiB | Vendor auto-updater |
+| `remove-pcsuite-underscore` | `pcsuite_.exe` | 1 | 4.4 MiB | Vendor helper executable |
+| `remove-uninst-exe` | `uninst.exe` | 1 | 2.9 MiB | Vendor NSIS uninstaller |
 
-Result of a local `-Apply` run:
+Result of the local `-Apply -Force` run:
 
-- Removed (not copied to `work/build`): **1,053 files, 579.8 MiB (37.8%)**
-- Staged output: **1,179 files, 953.6 MiB** (before ASAR/JS/NSIS work)
+- Removed (not copied to `work/build`): **1,782 files, 749.6 MiB (48.9%)**
+- Staged output: **450 files, 783.9 MiB** (before ASAR/JS/NSIS work)
+- Remaining top-level entries in `work/build`: `adb`, `adb_41`, `drivers` (x64/usb_driver/plugins), `libs` (44 runtime DLLs), `locales`, `resources`, `updateApk`, `vdfs`, `vivoesService`, `vivorelay` + root runtime files
 
-## Pending decisions (not applied yet)
+## Explicitly retained by user decision
 
-| Rule | Target | Files | Size | Question / risk |
+| Rule | Target | Files | Size | Reason |
 |---|---|---:|---:|---|
-| `pending-vivoCamera` | `vivoCamera/` | 29 | 36.4 MiB | Phone-as-webcam sidecar (`vCamera.exe`, `VivoCastSDK`). Remove unless you use camera sharing. |
-| `pending-vivorelay` | `vivorelay/` | 2 | 4.5 MiB | Relay/clipboard helper; confirm no retained feature launches it. |
-| `pending-SyncService` | `SyncService/` | 625 | 38.4 MiB | Sync/backup/RecordSync service. Likely unused by retained scope, but must verify startup/file transfer. |
-| `pending-updateApk-rest` | `updateApk/` | 3 | 58.4 MiB | `pcsuite.apk` and `connbase.apk` may be pushed to phones for connection; keep or remove? |
-| `pending-libs` | `libs/` | 107 | 81.3 MiB | Qt5/ffmpeg/Poco runtime used by removed Qt sidecars; verify `vivoesService`/`vdfs`/remaining helpers do not load it. |
-| `pending-drivers-x86` | `drivers/x86` | 15 | 17.8 MiB | Only needed for 32-bit Windows hosts. |
-| `pending-vbs` | `vbs/` | 13 | <0.1 MiB | Registry scripts used by vendor installer/uninstaller; revisit with NSIS script. |
-| `pending-update-exe` | `update.exe` | 1 | 3.5 MiB | Vendor auto-updater; replaced by rebuilt installer. |
-| `pending-pcsuite-underscore` | `pcsuite_.exe` | 1 | 4.4 MiB | Vendor helper; confirm role. |
-| `pending-uninst-exe` | `uninst.exe` | 1 | 2.9 MiB | Vendor uninstaller; rebuilt installer provides its own. |
+| `keep-vivorelay` | `vivorelay/` | 2 | 4.5 MiB | Relay/clipboard helper kept |
+| `keep-updateApk-rest` | `updateApk/` (after removing `pcsuite-oversea.apk`) | 2 | 30.9 MiB | Phone companion APKs (`pcsuite.apk`, `connbase.apk`) kept |
 
-Pending removal total: **796 files, 220.2 MiB**.
+No `pending` slimming decisions remain outside the ASAR candidates below.
 
 ## ASAR candidates (pending, require repack phase)
 
@@ -67,7 +68,6 @@ They are build leftovers in the index and should be dropped when repacking.
 
 ## Next steps
 
-1. Decide the pending items above.
-2. Repack `resources/app.asar` with ASAR candidates pruned, update
+1. Repack `resources/app.asar` with ASAR candidates pruned, update
    `ELECTRONASARINTEGRITY` in `pcsuite.exe`, and smoke test on a clean VM/Sandbox.
-3. Rebuild the installer with NSIS (see [`installer-rebuild.md`](installer-rebuild.md)).
+2. Rebuild the installer with NSIS (see [`installer-rebuild.md`](installer-rebuild.md)).

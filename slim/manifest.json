@@ -114,74 +114,91 @@
       "reason": "Keep Simplified/Traditional Chinese and English UI locales only; drop 51 other Chromium locales."
     },
     {
-      "id": "pending-vivoCamera",
+      "id": "remove-vivoCamera",
       "action": "remove",
       "target": "vivoCamera",
-      "status": "pending",
-      "reason": "Phone camera sharing / virtual camera sidecar (vCamera.exe, VivoCastSDK). Not in retained scope but confirm whether you use phone-as-webcam."
+      "status": "approved",
+      "reason": "Phone camera sharing / virtual camera sidecar (vCamera.exe, VivoCastSDK). Removed per scope decision."
     },
     {
-      "id": "pending-vivorelay",
+      "id": "keep-vivorelay",
       "action": "remove",
       "target": "vivorelay",
-      "status": "pending",
-      "reason": "Relay/clipboard helper process. Confirm dependency after remote/multi-screen removal."
+      "status": "keep",
+      "reason": "Explicitly retained by user decision (relay/clipboard helper)."
     },
     {
-      "id": "pending-SyncService",
+      "id": "remove-SyncService",
       "action": "remove",
       "target": "SyncService",
-      "status": "pending",
-      "reason": "Data sync / backup / RecordSync service (includes vivoBackup.exe). Likely unused by retained scope; verify file transfer and album do not depend on it."
+      "status": "approved",
+      "reason": "Data sync / backup / RecordSync service (includes vivoBackup.exe). Removed per scope decision."
     },
     {
-      "id": "pending-updateApk-rest",
+      "id": "keep-updateApk-rest",
       "action": "remove",
       "target": "updateApk",
-      "status": "pending",
-      "reason": "Remaining phone companion APKs (pcsuite.apk, connbase.apk) may be needed for connecting older phones; confirm before removing."
+      "status": "keep",
+      "reason": "Explicitly retained by user decision (pcsuite.apk, connbase.apk). Only pcsuite-oversea.apk is removed."
     },
     {
-      "id": "pending-libs",
-      "action": "remove",
+      "id": "trim-libs-runtime",
+      "action": "keep-only",
       "target": "libs",
-      "status": "pending",
-      "reason": "Qt5/ffmpeg/Poco runtime shared by removed sidecars; verify vivoesService/vdfs/remaining helpers do not load it before removing."
+      "keep": [
+        "PcsuiteConnectSDK.dll", "PocoFoundation.dll", "PocoNet.dll", "Qt5Core.dll", "Qt5Network.dll",
+        "api-ms-win-core-com-l1-1-0.dll", "api-ms-win-core-debug-l1-1-0.dll", "api-ms-win-core-errorhandling-l1-1-0.dll",
+        "api-ms-win-core-file-l1-1-0.dll", "api-ms-win-core-handle-l1-1-0.dll", "api-ms-win-core-heap-l1-1-0.dll",
+        "api-ms-win-core-heap-l2-1-0.dll", "api-ms-win-core-libraryloader-l1-2-0.dll", "api-ms-win-core-localization-l1-2-0.dll",
+        "api-ms-win-core-memory-l1-1-0.dll", "api-ms-win-core-processenvironment-l1-1-0.dll",
+        "api-ms-win-core-processthreads-l1-1-0.dll", "api-ms-win-core-profile-l1-1-0.dll",
+        "api-ms-win-core-rtlsupport-l1-1-0.dll", "api-ms-win-core-string-l1-1-0.dll",
+        "api-ms-win-core-string-obsolete-l1-1-0.dll", "api-ms-win-core-synch-l1-1-0.dll",
+        "api-ms-win-core-synch-l1-2-0.dll", "api-ms-win-core-sysinfo-l1-1-0.dll", "api-ms-win-core-threadpool-l1-2-0.dll",
+        "api-ms-win-crt-conio-l1-1-0.dll", "api-ms-win-crt-convert-l1-1-0.dll", "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll", "api-ms-win-crt-heap-l1-1-0.dll", "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll", "api-ms-win-crt-runtime-l1-1-0.dll", "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll", "api-ms-win-crt-time-l1-1-0.dll", "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-security-base-l1-1-0.dll", "concrt140.dll", "libeay32.dll", "msvcp140.dll", "sqlite3.dll",
+        "ssleay32.dll", "vcruntime140.dll"
+      ],
+      "status": "approved",
+      "reason": "Keep only the runtime DLLs needed by retained vdfsPlugin/vivorelay/vivoesService (PE import closure, 44 files, 11.9 MiB); drop unused Qt/ffmpeg/opengl/Poco DLLs (66.3 MiB)."
     },
     {
-      "id": "pending-drivers-x86",
+      "id": "remove-drivers-x86",
       "action": "remove",
       "target": "drivers/x86",
-      "status": "pending",
-      "reason": "32-bit host drivers. Keep if 32-bit Windows support is required."
+      "status": "approved",
+      "reason": "32-bit host drivers. Removed per scope decision."
     },
     {
-      "id": "pending-vbs",
+      "id": "remove-vbs",
       "action": "remove",
       "target": "vbs",
-      "status": "pending",
-      "reason": "Registry helper scripts used by the vendor installer/uninstaller; decide after NSIS rewrite."
+      "status": "approved",
+      "reason": "Registry helper scripts for vendor installer/uninstaller; replaced by rebuilt NSIS installer."
     },
     {
-      "id": "pending-update-exe",
+      "id": "remove-update-exe",
       "action": "remove",
       "target": "update.exe",
-      "status": "pending",
+      "status": "approved",
       "reason": "Vendor auto-updater; replaced by rebuilt installer."
     },
     {
-      "id": "pending-pcsuite-underscore",
+      "id": "remove-pcsuite-underscore",
       "action": "remove",
       "target": "pcsuite_.exe",
-      "status": "pending",
-      "reason": "Vendor helper executable; confirm its role before removing."
+      "status": "approved",
+      "reason": "Vendor helper executable; removed per scope decision."
     },
     {
-      "id": "pending-uninst-exe",
+      "id": "remove-uninst-exe",
       "action": "remove",
       "target": "uninst.exe",
-      "status": "pending",
-      "reason": "Vendor NSIS uninstaller; replaced by rebuilt installer's uninstaller."
+      "status": "approved",
+      "reason": "Vendor NSIS uninstaller; rebuilt installer provides its own."
     }
   ],
   "asarCandidates": {
