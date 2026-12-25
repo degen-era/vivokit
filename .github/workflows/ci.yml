@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      # actions/checkout v6.0.3 includes the SHA-256 repository support fix
+      - uses: actions/checkout@v6.0.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate manifest JSON
+        shell: pwsh
+        run: Get-Content slim/manifest.json -Raw | ConvertFrom-Json | Out-Null
+      - name: Check JS tool syntax
+        shell: pwsh
+        run: node --check scripts/asar.mjs; node --check scripts/repack-app.mjs
+      - name: Run asar tests
+        shell: pwsh
+        run: node --test tests/
+      - name: PowerShell parser check
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem scripts -Filter *.ps1 | ForEach-Object {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $failed = $true
+              Write-Host "Parse errors in $($_.Name):"
+              $errors | ForEach-Object { Write-Host "  $($_.Message)" }
+            }
+          }
+          if ($failed) { exit 1 }
+      - name: Reject vendor binaries in git
+        shell: pwsh
+        run: |
+          $bad = git ls-files | Where-Object { $_ -match '\.(exe|dll|node|pdb|asar|msi|apk|7z|zip|mp4)$' }
+          if ($bad) { Write-Host "Forbidden binary files tracked:"; $bad; exit 1 }
