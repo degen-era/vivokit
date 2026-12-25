@@ -93,9 +93,9 @@ node scripts/repack-app.mjs
 # 7. build rebuilt per-user installer (requires NSIS 3.x / makensis)
 pwsh -File scripts/build-installer.ps1
 
-# 6. ASAR tooling and tests
+# 6. ASAR tooling and tests (Node.js 26+, PowerShell 7, NSIS 3.x)
 node scripts/asar.mjs verify <archive.asar>
-node --test tests/
+node --test tests/asar.test.mjs
 ```
 
 - `scripts/apply-slim.ps1` only applies `approved` rules; `pending` items are

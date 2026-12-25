@@ -13,11 +13,11 @@ jobs:
   checks:
     runs-on: windows-latest
     steps:
-      # actions/checkout v6.0.3 includes the SHA-256 repository support fix
-      - uses: actions/checkout@v6.0.3
-      - uses: actions/setup-node@v4
+      # actions/checkout v7 includes SHA-256 repository support
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 22
+          node-version: 26
       - name: Validate manifest JSON
         shell: pwsh
         run: Get-Content slim/manifest.json -Raw | ConvertFrom-Json | Out-Null
