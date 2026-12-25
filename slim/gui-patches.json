@@ -123,6 +123,189 @@
       "find": "{title:\"\"+r.default.t(\"connection.yuan-kong-dian-nao\"),desc:\"\"+r.default.t(\"connection.connectionCarouselDesc5\"),imgUrl:i(3100)}",
       "replace": "",
       "all": true
+    },
+    {
+      "id": "settings-menu-arrays-prune",
+      "file": "dist/electron/renderer.js",
+      "description": "Settings sidebar/routes keep only common/privacy/feedback.",
+      "find": "a.menuList=[{name:\"同步设置\",key:\"account\",pcNumber:1,webNumber:1},{name:\"同步设置\",key:\"sync\",pcNumber:2},{name:\"framework.setDigConfigMenuName2\",key:\"common\",pcNumber:2},{name:\"framework.setDigCommonListTitle7\",key:\"suiteEncryption\",pcNumber:3},{name:\"framework.setDigConfigMenuName3\",key:\"featureSet\",open:!0,children:[{name:\"framework.setDigConfigMenuName4\",key:\"pcScreen\",hidden:i,pcNumber:\"3_5\"},{name:n?\"note.noteAbroadTitle\":\"笔记\",key:\"note\",pcNumber:\"3_1\",webNumber:\"3_1\"},{name:\"日历\",key:\"calendar\",pcNumber:\"3_2\",webNumber:\"3_2\"},{name:\"录音机\",key:\"recorder\",pcNumber:\"3_7\",webNumber:\"3_7\"},{name:\"蓝心小V\",key:\"vTalk\",hidden:i,pcNumber:\"3_6\"}]},{name:\"framework.setDigConfigMenuName6\",key:\"renew\",pcNumber:5},{name:\"framework.setDigConfigMenuName7\",key:\"feedback\",pcNumber:6,webNumber:6}],a.routeSetting=[{name:\"同步设置\",key:\"account\"},{name:\"同步设置\",key:\"sync\",children:[{name:\"相册\",key:\"space-optimization\"}]},{name:\"framework.setDigConfigMenuName2\",key:\"common\"},{name:\"framework.setDigCommonListTitle7\",key:\"suiteEncryption\",children:[{name:\"framework.setDigConfigRouteIName1\",key:\"home-privacy\"}]},{name:\"framework.setDigConfigMenuName3\",key:\"featureSet\",path:\"/\",children:[{name:n?\"note.noteAbroadTitle\":\"笔记\",key:\"note\",children:[{name:\"framework.setDigConfigRouteIName2\",key:\"note-recyclebin\"},{name:n?\"note.DefaultFontSizeForMemos\":\"笔记默认字号\",key:\"note-defaultfontsize\"},{name:n?\"note.FvNoteShortcuts\":\"笔记快捷键\",key:\"note-shortcutkey\"},{name:\"note.cliName\",key:\"note-cli\"}]},{name:\"日历\",key:\"calendar\",children:[{name:\"日程与待办管理\",key:\"account-index\",children:[{name:\"日程导入\",key:\"calendar-import\"},{name:\"添加类型\",key:\"calendar-add\"},{name:\"编辑类型\",key:\"calendar-edit\"},{name:\"账号详情\",key:\"account-detail\",children:[{name:\"账号信息\",key:\"account-info\"},{name:\"同步的日程类型\",key:\"account-type\",children:[{name:\"编辑类型\",key:\"account-edit\"}]}]},{name:\"使用帮助\",key:\"useHelp\",children:[{name:\"如何从Exchange邮箱账号中导入日程？\",key:\"UseHelpPage\"}]},{name:\"邮箱账号导入\",key:\"account-email\"},{name:\"CalDav账号导入\",key:\"account-caldav\"}]},{name:\"时区优先\",key:\"time-zone\"},{name:\"默认提醒时间\",key:\"calendar-time\"},{name:\"默认待办提醒时间\",key:\"calendar-todo-time\"},{name:\"默认提醒时间\",key:\"calendar-reminder\"}]},{name:\"录音机\",key:\"recorder\",children:[{name:\"扬声器\",key:\"speaker\"}]},{name:\"framework.setDigConfigMenuName4\",key:\"pcScreen\",hidden:i,children:[{name:\"framework.setDigConfigRouteIName5\",key:\"Shortcutkey\"},{name:\"framework.pcModeShortcut\",key:\"PcModeShortcutkey\"}]},{name:\"手机投屏\",key:\"webScreen\",hidden:!i},{name:\"蓝心小V\",key:\"vTalk\",hidden:i}]},{name:\"framework.setDigConfigMenuName6\",key:\"renew\"},{name:\"framework.setDigConfigMenuName7\",key:\"feedback\",children:[{name:\"反馈记录\",key:\"feedbackList\",children:[{name:\"反馈详情\",key:\"feedbackDetail\"}]}]}],a.weekData=",
+      "replace": "a.menuList=[{name:\"framework.setDigConfigMenuName2\",key:\"common\",pcNumber:2},{name:\"framework.setDigCommonListTitle7\",key:\"suiteEncryption\",pcNumber:3},{name:\"framework.setDigConfigMenuName7\",key:\"feedback\",pcNumber:6,webNumber:6}],a.routeSetting=[{name:\"framework.setDigConfigMenuName2\",key:\"common\"},{name:\"framework.setDigCommonListTitle7\",key:\"suiteEncryption\",children:[{name:\"framework.setDigConfigRouteIName1\",key:\"home-privacy\"}]},{name:\"framework.setDigConfigMenuName7\",key:\"feedback\",children:[{name:\"反馈记录\",key:\"feedbackList\",children:[{name:\"反馈详情\",key:\"feedbackDetail\"}]}]}],a.weekData="
+    },
+    {
+      "id": "settings-default-common",
+      "file": "dist/electron/renderer.js",
+      "description": "Open 通用设置 by default.",
+      "find": "process.env.IS_WEB?(this.currentKey=\"account\",this.handleTabChange(A.account)):this.sys.isEx?this.handleTabChange(A.common):this.handleTabChange(A.sync),",
+      "replace": "process.env.IS_WEB?(this.currentKey=\"common\",this.handleTabChange(A.common)):this.handleTabChange(A.common),"
+    },
+    {
+      "id": "settings-initial-key-common",
+      "file": "dist/electron/renderer.js",
+      "description": "Initial settings key fallback.",
+      "find": "this.currentKey=\"sync\"",
+      "replace": "this.currentKey=\"common\""
+    },
+    {
+      "id": "common-hide-photo-backup",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide photo/video backup path.",
+      "find": "e.sys.isEx?e._e():l(\"v-list-item\",{staticClass:\"file-item\",attrs:{title:\"图片视频备份至：\",highlight:e.extra.commonBackupHighlight}},[l(\"div\",{staticClass:\"flex\",attrs:{slot:\"suffix\"},slot:\"suffix\"},[l(\"input\",{directives:[{name:\"model\",rawName:\"v-model\",value:e.backupDir,expression:\"backupDir\"}],attrs:{disabled:\"\"},domProps:{value:e.backupDir},on:{input:function(a){a.target.composing||(e.backupDir=a.target.value)}}}),e._v(\" \"),l(\"VButton\",{staticStyle:{width:\"48px\",\"margin-inline-end\":\"5px\"},attrs:{primary:\"\",plain:\"\",small:\"\"},on:{click:function(a){return e.toFileFn(e.backupDir)}}},[e._v(\"\\n            浏览\\n          \")]),e._v(\" \"),l(\"VButton\",{staticStyle:{width:\"48px\"},attrs:{primary:\"\",plain:\"\",small:\"\"},on:{click:function(a){return e.inputchange(\"photo\")}}},[e._v(\"\\n            更改\\n          \")])],1)])",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "common-hide-device-backup",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide device backup path.",
+      "find": "e.sys.isEx?e._e():l(\"v-list-item\",{staticClass:\"file-item\",attrs:{title:\"整机数据备份至：\"}},[l(\"div\",{staticClass:\"flex\",attrs:{slot:\"suffix\"},slot:\"suffix\"},[l(\"div\",{staticClass:\"device-backup-input-content\"},[l(\"input\",{staticClass:\"device-backup-input\",attrs:{disabled:\"\"},domProps:{value:e.currentDeviceBackupPath}}),e._v(\" \"),l(\"span\",{directives:[{name:\"show\",rawName:\"v-show\",value:!e.deviceBackupPathReady,expression:\"!deviceBackupPathReady\"}],staticClass:\"path-not-usable\"},[e._v(\"该路径已被删除，请更改。\")])]),e._v(\" \"),l(\"DeviceBackupPathChangeBtn\")],1)])",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "common-hide-ai-search",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide AI search option.",
+      "find": "e.sys.isEx?e._e():l(\"v-list-item\",{staticClass:\"notify-row\",attrs:{title:\"AI搜索问答\",desc:\"登录vivo账号，可通过日常交流语言搜索已连接设备的文件，为您匹配相关结果及AI问答。\"}},[l(\"v-switch\",{attrs:{slot:\"suffix\"},on:{change:e.handleAiSearch},slot:\"suffix\",model:{value:e.aiSearchOn,callback:function(a){e.aiSearchOn=a},expression:\"aiSearchOn\"}})],1)",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "common-hide-telemetry",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide telemetry program option.",
+      "find": "l(\"v-list-item\",{staticClass:\"min-screen-list\",attrs:{title:e.sys.isEx?\"\"+e.$t(\"framework.setDigCommonListTitle5\"):\"加入\",linkTitle:e.sys.isEx?\"\":\"用户体验改进计划\"},on:{openLink:e.openLink}},[e.sys.isEx?l(\"span\",{staticClass:\"notify-check\",attrs:{slot:\"button\"},slot:\"button\"},[e._v(e._s(\"kk_KZ\"!==e.lang?e.$t(\"framework.setDigCommonListTitle6_1\",[\"\"]):\"\")),l(\"a\",{directives:[{name:\"show\",rawName:\"v-show\",value:e.appInfo.notifyOn,expression:\"appInfo.notifyOn\"}],staticClass:\"notify-setting\",on:{click:function(a){return a.preventDefault(),e.openLink.apply(null,arguments)}}},[e._v(e._s(e.$t(\"framework.setDigCommonListTitle6_2\")))]),e._v(e._s(\"kk_KZ\"===e.lang?e.$t(\"framework.setDigCommonListTitle6_1\",[\"\"]):\"\"))]):e._e(),e._v(\" \"),l(\"v-switch\",{attrs:{slot:\"suffix\"},on:{change:function(a){return e.switchReport(a)}},slot:\"suffix\",model:{value:e.switchReportStatus,callback:function(a){e.switchReportStatus=a},expression:\"switchReportStatus\"}})],1)",
+      "replace": "e._e()"
+    },
+    {
+      "id": "privacy-hide-calendar",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide 日程 privacy switch.",
+      "find": "e.sys.isEx?e._e():l(\"v-list-item\",{staticClass:\"equt-screen-list\",attrs:{title:\"日程\",explain:\"\"}},[l(\"v-switch\",{attrs:{slot:\"suffix\"},on:{change:function(a){return e.changePrivacy(\"calendar\")}},slot:\"suffix\",model:{value:e.homePrivacy.calendar,callback:function(a){e.$set(e.homePrivacy,\"calendar\",a)},expression:\"homePrivacy.calendar\"}})],1)",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "privacy-hide-todo",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide 待办 privacy switch.",
+      "find": "l(\"v-list-item\",{staticClass:\"screen-list\",attrs:{title:e.$t(\"framework.setDigCommonListTitle10\"),explain:\"\"}},[l(\"v-switch\",{attrs:{slot:\"suffix\"},on:{change:function(a){return e.changePrivacy(\"todo\")}},slot:\"suffix\",model:{value:e.homePrivacy.todo,callback:function(a){e.$set(e.homePrivacy,\"todo\",a)},expression:\"homePrivacy.todo\"}})],1)",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "privacy-hide-note",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide 原子笔记 privacy switch.",
+      "find": "l(\"v-list-item\",{staticClass:\"screen-list\",attrs:{title:e.sys.isEx?\"\"+e.$t(\"framework.noteAbroadTitle\"):\"原子笔记\",explain:\"\"}},[l(\"v-switch\",{attrs:{slot:\"suffix\"},on:{change:function(a){return e.changePrivacy(\"note\")}},slot:\"suffix\",model:{value:e.homePrivacy.note,callback:function(a){e.$set(e.homePrivacy,\"note\",a)},expression:\"homePrivacy.note\"}})],1)",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "privacy-hide-record",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide 录音机 privacy switch.",
+      "find": "e.sys.isEx?e._e():l(\"v-list-item\",{staticClass:\"screen-list\",attrs:{title:\"录音机\",explain:\"\"}},[l(\"v-switch\",{attrs:{slot:\"suffix\"},on:{change:function(a){return e.changePrivacy(\"record\")}},slot:\"suffix\",model:{value:e.homePrivacy.record,callback:function(a){e.$set(e.homePrivacy,\"record\",a)},expression:\"homePrivacy.record\"}})],1)",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "privacy-hide-screen-projection",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide 手机投屏隐私保护 switch.",
+      "find": "l(\"v-list-item\",{staticClass:\"equt-screen-list\",attrs:{title:e.$t(\"framework.setDigCommonListTitle9\"),explain:e.$t(\"framework.setDigCommonTips3\")}},[l(\"v-switch\",{attrs:{slot:\"suffix\",\"active-value\":\"1\",\"inactive-value\":\"0\"},on:{change:function(a){return e.vivoSyncChange(\"screenPrivacy\")}},slot:\"suffix\",model:{value:e.screenPrivacy,callback:function(a){e.screenPrivacy=a},expression:\"screenPrivacy\"}})],1)",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "connection-hide-screen-functions",
+      "file": "dist/electron/components-connection.js",
+      "description": "Hide vivoScreen/extScreen device menu actions.",
+      "find": "get supportFunctionList(){const e=[];return this.deviceType===d.DeviceType.PHONE&&e.push(\"vivoScreen\"),this.isShowExtScreen&&e.push(\"extScreen\"),e}",
+      "replace": "get supportFunctionList(){return[]}"
+    },
+    {
+      "id": "connection-hide-removed-more-features",
+      "file": "dist/electron/components-connection.js",
+      "description": "Connection more-feature menu keep only super clipboard.",
+      "find": "get supportAppList(){const e=[];return this.deviceType===d.DeviceType.PHONE&&this.isSupportShareCamera&&e.push({componentName:b.SHARE_CAMERA,itemData:void 0}),this.isSupVdfs&&this.isMobileSupportClipord&&e.push({componentName:b.SUPER_CLIP,itemData:this.superClipAppItem}),this.isSupportCallRelay&&e.push({componentName:b.CALL_RELAY,itemData:this.callRelayAppItem}),this.isSupportVerifyCode&&e.push({componentName:b.VERIFY_CODE,itemData:this.verifyCodeAppItem}),this.isSupportNotify&&!this.isPad&&(e.push({componentName:b.NOTIFY_RELAY,itemData:this.notifyRelayAppItem}),e.push({componentName:b.PICTURE_RELAY,itemData:this.pictureRelayAppItem})),e.push({componentName:b.NOTE_INTERWORK,itemData:{}}),e.length&&!e.find(e=>e.componentName===this.activeComponent)&&(this.activeComponent=e[0].componentName),e}get LeftMenuList()",
+      "replace": "get supportAppList(){const e=[];return this.isSupVdfs&&this.isMobileSupportClipord&&e.push({componentName:b.SUPER_CLIP,itemData:this.superClipAppItem}),e.length&&!e.find(e=>e.componentName===this.activeComponent)&&(this.activeComponent=e[0].componentName),e}get LeftMenuList()"
+    },
+    {
+      "id": "settings-banner-hide-sync-cloud",
+      "file": "dist/electron/app-components.js",
+      "description": "Hide sync/cloud/album optimize banners on all pages.",
+      "find": "get list(){if(!this.showBannerNotice)return[];return[...this.spannedLoginList,...this.syncSwitchList,...this.albumOptimizeStorageList,...this.cloudSpaceList,...this.syncSwitchListMobile,...this.fmVideoList].filter(e=>e.show)}",
+      "replace": "get list(){if(!this.showBannerNotice)return[];return[...this.spannedLoginList,...this.fmVideoList].filter(e=>e.show)}"
+    },
+    {
+      "id": "album-hide-cloud-welcome",
+      "file": "dist/electron/150.js",
+      "description": "Album page: disable cloud-album welcome/guide (cloud sync removed).",
+      "find": "get showWelcome(){if(1===this.appInfo.albumSyncOn)return!1;{let e=0===this.appInfo.albumSyncOn&&!this.$isWeb;return window._log.info(`showWelcome result before:${e},this.appInfo.albumSyncOn:${this.appInfo.albumSyncOn}`),e=e&&\"\"===this.allPageMediaType,window._log.info(`showWelcome result:${e},allPageMediaType:${this.allPageMediaType}`),e=e&&!0===this.isNoAlbumData,window._log.info(`showWelcome result after:${e},this.isNoAlbumData:${this.isNoAlbumData}`),e}}get isMobileWeb()",
+      "replace": "get showWelcome(){return!1}get isMobileWeb()"
+    },
+    {
+      "id": "device-hide-screen",
+      "file": "dist/electron/137.js",
+      "description": "Hide 手机投屏 action button on device card.",
+      "find": "e.isShowScreen?i(\"VButton\",{staticClass:\"device-info-app-btn screen-cast\"",
+      "replace": "!1&&e.isShowScreen?i(\"VButton\",{staticClass:\"device-info-app-btn screen-cast\""
+    },
+    {
+      "id": "device-hide-pc-mode",
+      "file": "dist/electron/137.js",
+      "description": "Hide 电脑模式 action button on device card.",
+      "find": "e.isShowPCMode?i(\"VButton\",{staticClass:\"device-info-app-btn\",class:e.isPCModeOpen",
+      "replace": "!1&&e.isShowPCMode?i(\"VButton\",{staticClass:\"device-info-app-btn\",class:e.isPCModeOpen"
+    },
+    {
+      "id": "device-hide-ext-screen",
+      "file": "dist/electron/137.js",
+      "description": "Hide 屏幕扩展 action button on device card.",
+      "find": "e.isShowExtScreen?i(\"div\",{staticClass:\"setting-show-btn screen-ext device-info-app-btn\"",
+      "replace": "!1&&e.isShowExtScreen?i(\"div\",{staticClass:\"setting-show-btn screen-ext device-info-app-btn\""
+    },
+    {
+      "id": "device-hide-album-backup",
+      "file": "dist/electron/137.js",
+      "description": "Hide 图片视频备份 action button on device card.",
+      "find": "e.isShowAlbumBackup?i(\"VButton\",{staticClass:\"device-info-app-btn\",attrs:{entrance:\"\",ultra:\"\",loading:e.isInBackup",
+      "replace": "!1&&e.isShowAlbumBackup?i(\"VButton\",{staticClass:\"device-info-app-btn\",attrs:{entrance:\"\",ultra:\"\",loading:e.isInBackup"
+    },
+    {
+      "id": "connection-usb-support-list",
+      "file": "dist/electron/components-connection.js",
+      "description": "Hide 投屏/键鼠协同/备份 options in cloud connect success dialog.",
+      "find": "get supportAppList(){var e,t,i;const n=[];return(null===(e=this.deviceInfo)||void 0===e?void 0:e.deviceType)===a.DeviceType.PHONE&&n.push(\"\"+this.$t(\"connection.tou-ping\")),null!=(null===(t=this.deviceInfo)||void 0===t?void 0:t.cooperationSwitchState)&&n.push(\"\"+this.$t(\"connection.jian-shu-xie-tong\")),(null===(i=this.deviceInfo)||void 0===i?void 0:i.hasAlbumBackupInfo)&&n.push(\"\"+this.$t(\"connection.bei-fen\")),n}onCheckValueChange()",
+      "replace": "get supportAppList(){return[]}onCheckValueChange()"
+    },
+    {
+      "id": "feedback-filter-removed",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide removed-feature categories from feedback type list.",
+      "find": "else this.feedbackList=a.map(e=>({label:e.name,value:e.id}))",
+      "replace": "else{const x=[\"原子笔记\",\"日历\",\"录音机\",\"云盘\",\"云服务\",\"投屏\",\"远控\",\"多屏\",\"协同\",\"笔记\",\"备份\",\"同步\"];this.feedbackList=a.filter(e=>!x.some(t=>e.name.includes(t))).map(e=>({label:e.name,value:e.id}))}"
+    },
+    {
+      "id": "common-notify-text",
+      "file": "dist/electron/renderer.js",
+      "description": "Remove references to removed notes/calendar/notification relay from notify-off dialog.",
+      "find": "关闭后，将无法收到笔记待办、日历日程设置的提醒，以及无法使用通知接力功能。",
+      "replace": "关闭后，将无法收到应用通知提醒。"
+    },
+    {
+      "id": "hide-global-sync-button",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide header cloud-sync status button (SyncService removed).",
+      "find": "l(\"div\",{staticClass:\"global-sync\",on:{dblclick:function(e){e.preventDefault()}}}",
+      "replace": "l(\"div\",{staticClass:\"global-sync\",staticStyle:{display:\"none\"},on:{dblclick:function(e){e.preventDefault()}}}"
+    },
+    {
+      "id": "account-hide-space-buttons",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide 升级云空间/同步设置 buttons in account center (cloud sync removed).",
+      "find": "l(\"div\",{staticClass:\"module-button\"},[l(\"div\",{staticClass:\"module-button-item\",on:{click:e.onUpdateSpace}},[l(\"div\",{staticClass:\"button-item-title\"},[l(\"svg-icon\",{staticClass:\"logo-icon\",attrs:{\"icon-name\":\"new-upgrade-space\"}}),e._v(\" \"),l(\"span\",[e._v(\"升级云空间\")])],1),e._v(\" \"),l(\"svg-icon\",{staticClass:\"icon-arrow\",attrs:{\"icon-name\":\"list-item-arrow\"}})],1),e._v(\" \"),l(\"div\",{staticClass:\"module-button-item\",on:{click:e.onSyncSetting}},[l(\"div\",{staticClass:\"button-item-title\"},[l(\"svg-icon\",{staticClass:\"logo-icon\",attrs:{\"icon-name\":\"new-sync-setting\"}}),e._v(\" \"),l(\"span\",[e._v(\"同步设置\")])],1),e._v(\" \"),l(\"svg-icon\",{staticClass:\"icon-arrow\",attrs:{\"icon-name\":\"list-item-arrow\"}})],1)])",
+      "replace": "e._e()"
     }
   ]
 }

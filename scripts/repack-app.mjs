@@ -271,10 +271,22 @@ try {
       const target = path.join(stageDir, ...rule.file.split('/'));
       if (!fs.existsSync(target)) die(`GUI patch ${rule.id}: file missing: ${rule.file}`);
       let text = fs.readFileSync(target, 'utf8');
-      const count = text.split(rule.find).length - 1;
+      let count;
+      if (rule.regex) {
+        const cntFlags = (rule.flags || '').includes('g') ? (rule.flags || '') : ((rule.flags || '') + 'g');
+        count = [...text.matchAll(new RegExp(rule.find, cntFlags))].length;
+      } else {
+        count = text.split(rule.find).length - 1;
+      }
       if (count === 0) die(`GUI patch ${rule.id}: target text not found in ${rule.file}`);
       if (!rule.all && count > 1) die(`GUI patch ${rule.id}: expected 1 match, found ${count} in ${rule.file}`);
-      text = rule.all ? text.split(rule.find).join(rule.replace) : text.replace(rule.find, rule.replace);
+      if (rule.regex) {
+        let flags = rule.flags || '';
+        if (rule.all && !flags.includes('g')) flags += 'g';
+        text = text.replace(new RegExp(rule.find, flags), rule.replace);
+      } else {
+        text = rule.all ? text.split(rule.find).join(rule.replace) : text.replace(rule.find, rule.replace);
+      }
       fs.writeFileSync(target, text, 'utf8');
       if (target.endsWith('.js')) {
         const chk = spawnSync(process.execPath, ['--check', target], { encoding: 'utf8' });

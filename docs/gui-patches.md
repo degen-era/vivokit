@@ -40,15 +40,34 @@ Patch:
 | `hide-home-record` | `137.js` | RecordCard hidden |
 | `carousel-remove-1..6` | `components-connection.js` | remove 投屏/数据同步/任务接力/远程控制 slides from connection feature carousel; keep 文件访问 slide |
 
+## Settings page & feature page cleanup (second pass)
+
+| Patch | File | Effect |
+|---|---|---|
+| `settings-menu-arrays-prune` | `renderer.js` | settings sidebar/routes keep only `通用设置 / 隐私保护 / 意见反馈`; remove sync/account, featureSet (pcScreen/note/calendar/recorder/vTalk) and renew (auto-update) sections |
+| `settings-default-common` / `settings-initial-key-common` | `renderer.js` | 设置 dialog opens 通用设置 by default instead of removed sync page |
+| `common-hide-photo-backup` | `renderer.js` | remove 图片视频备份至 path option |
+| `common-hide-device-backup` | `renderer.js` | remove 整机数据备份至 path option |
+| `common-hide-ai-search` | `renderer.js` | remove AI搜索问答 switch |
+| `common-hide-telemetry` | `renderer.js` | remove 用户体验改进计划/telemetry switch |
+| `privacy-hide-calendar/todo/note/record` | `renderer.js` | home-privacy page: keep only 相册 privacy switch |
+| `privacy-hide-screen-projection` | `renderer.js` | remove 手机投屏隐私保护 switch |
+| `connection-hide-screen-functions` | `components-connection.js` | device feature menu: remove vivoScreen/extScreen actions |
+| `connection-hide-removed-more-features` | `components-connection.js` | more-feature menu keeps only super clipboard; remove share camera / call relay / verify code / notify-picture relay / note interwork |
+| `connection-usb-support-list` | `components-connection.js` | cloud-connect success dialog feature list: remove 投屏/键鼠协同/备份 |
+| `device-hide-screen` / `device-hide-pc-mode` / `device-hide-ext-screen` / `device-hide-album-backup` | `137.js` | device card action buttons: remove 手机投屏 / 电脑模式 / 屏幕扩展 / 图片视频备份 (keep file manager / 随心传) |
+| `settings-banner-hide-sync-cloud` | `app-components.js` | remove sync-switch / album optimize / cloud-space / mobile-sync banners on all pages |
+| `album-hide-cloud-welcome` | `150.js` | album page disables cloud-album welcome/guide (`showWelcome=false`) |
+| `feedback-filter-removed` | `renderer.js` | feedback type list excludes removed feature categories |
+| `common-notify-text` | `renderer.js` | remove notes/calendar/notification-relay mentions from notify-off dialog |
+| `hide-global-sync-button` | `renderer.js` | hide top-bar cloud sync button |
+| `account-hide-space-buttons` | `renderer.js` | account center: hide 升级云空间/同步设置 buttons |
+
 ## Verification
 
-Automated Windows Sandbox run (`out8`):
-- Install exit 0; app launches to home/login state
-- Window screenshot/`PrintWindow` shows:
-  - sidebar only `首页 / 连接设备 / 相册 / 设置`
-  - home page only `设备互联` card
-  - login dialog displays login webview without removed-feature promo slides
-- Patched JS files passed `node --check` during repack
+Automated Windows Sandbox run (`out10`, installed + clicked 由此开启 → close login → 设置):
+- `02-after-open.png`: home page only 设备互联; sidebar only 首页/连接设备/相册/设置; login dialog login form without removed-feature promo slides
+- `04-settings.png`: settings sidebar only 通用设置 / 隐私保护 / 意见反馈; 通用设置 page only shows 电脑名称 / 接收文件保存至 / 接收通知提醒 / 开机时自动启动 / 外观主题色 / 关闭主面板 (no backup/AI/telemetry options)
+- All patched JS files passed `node --check` during repack (41 rules applied)
 
-QR login completion itself still requires a real phone scan; the non-blocking
-callback change is covered by static patch application + syntax check.
+QR login completion still requires a real phone scan; the non-blocking callback change is covered by static patch application + syntax check.

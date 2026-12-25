@@ -10,12 +10,14 @@ Local-first tooling for slimming down **vivo Office Kit (vivo办公套件) PC Su
 > state (config.ini / database / registry / vbs), and local self-signed code
 > signing for `pcsuite.exe`, embedded uninstaller and installer.
 > `work/slim-final` = 459 files, 724.7 MiB (−52.7% vs baseline); signed installer
-> = 201.4 MiB, SHA-256 `c47a155a…83e47`. GUI patches (`slim/gui-patches.json`)
-> fix the QR-login dialog hang and hide removed features (notes/calendar/
-> recorder/cloud/tools/remote-control slides) from sidebar/home/login carousel.
-> Install → UI → full uninstall verified automatically in Windows Sandbox.
-> Remaining manual items (real phone functional test, Dokan/USB driver uninstall
-> decision, optional cert trust) are listed in `docs/installer-rebuild.md`.
+> = 201.4 MiB, SHA-256 `bf8c836a…fbb3d`. GUI patches (`slim/gui-patches.json`,
+> 41 rules) fix the QR-login dialog hang and hide removed features/options
+> across login, sidebar, home, device card, connection menus, album welcome,
+> global banners, account center and the settings page (only 通用设置 / 隐私保护 /
+> 意见反馈 remain). Install → UI → settings page verified automatically in
+> Windows Sandbox. Remaining manual items (real phone functional test,
+> Dokan/USB driver uninstall decision, optional cert trust) are listed in
+> `docs/installer-rebuild.md`.
 >
 > This repository is source-only and local-first. It does **not** contain, and
 > must never contain, vivo binaries, installers, extracted vendor files or
