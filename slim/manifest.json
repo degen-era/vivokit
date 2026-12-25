@@ -221,11 +221,11 @@
       "reason": "Vendor auto-updater; replaced by rebuilt installer."
     },
     {
-      "id": "remove-pcsuite-underscore",
+      "id": "keep-pcsuite-helper",
       "action": "remove",
       "target": "pcsuite_.exe",
-      "status": "approved",
-      "reason": "Vendor helper executable; removed per scope decision."
+      "status": "keep",
+      "reason": "Required by original install flow (preinstall / installDrive / postinstall / repairService) to restore drivers and services."
     },
     {
       "id": "remove-uninst-exe",
@@ -233,6 +233,27 @@
       "target": "uninst.exe",
       "status": "approved",
       "reason": "Vendor NSIS uninstaller; rebuilt installer provides its own."
+    },
+    {
+      "id": "remove-driver-vivoControl",
+      "action": "remove",
+      "target": "drivers/x64/vivoControl",
+      "status": "approved",
+      "reason": "Remote-control virtual display driver (vvd.Inf); feature removed."
+    },
+    {
+      "id": "remove-driver-camera-x64",
+      "action": "remove",
+      "target": "drivers/plugins/x64/camera",
+      "status": "approved",
+      "reason": "Virtual camera filter for removed vivoCamera feature."
+    },
+    {
+      "id": "remove-driver-camera-x86",
+      "action": "remove",
+      "target": "drivers/plugins/win32/camera",
+      "status": "approved",
+      "reason": "Virtual camera filter for removed vivoCamera feature."
     }
   ],
   "asar": {

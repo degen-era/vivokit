@@ -63,42 +63,92 @@ The modified exe reports `HashMismatch` for its Authenticode signature.
 
 ## Rebuilt installer (implemented)
 
-`installer/vivokit.nsi` + `scripts/build-installer.ps1` build a per-user NSIS 3.13
-installer from `work/slim-final`:
+`installer/vivokit.nsi` + `scripts/build-installer.ps1` build a machine-wide NSIS
+3.13 installer from `work/slim-final`:
 
-- Installs to `%LOCALAPPDATA%\Programs\vivokit` (`RequestExecutionLevel user`)
+- Installs to `%PROGRAMFILES64%\vivokit` (`RequestExecutionLevel admin`,
+  `SetRegView 64`, all-users shortcuts and HKLM uninstall registration)
 - Copies the slimmed tree, writes `uninstall-vivokit.exe`, Start Menu folder,
-  desktop shortcut and HKCU uninstall registration
-- Uninstaller removes installed files/shortcuts/registry keys and preserves
-  `%APPDATA%\pcsuite` user data
+  desktop shortcut and uninstall registration
+- **Restores the original vendor install flow** (recovered by decompressing the
+  vendor NSIS header and inspecting `pcsuite_.exe`):
+  - `pcsuite_.exe preinstall`
+  - `regsvr32 /s drivers\plugins\vivoShellExtensionx64.dll` / `x86.dll`
+  - `pcsuite_.exe installDrive` (Dokan, USB driver, Everything, VC redist as present)
+  - firewall rules via `netsh` for `vdfsServer`, `pcsuite` (tcp 9199),
+    `vivoesService_x64/x86`, `adb`, `adb41`, `vivorelay`
+  - `pcsuite_.exe postinstall`
+  - `pcsuite_.exe repairService` (registers/starts `vivoesService`)
+- `pcsuite_.exe` is retained in the slim tree for this flow; removed-feature
+  driver folders (`drivers/x64/vivoControl`, `drivers/plugins/*/camera`) are
+  pruned so the helper skips remote-control/camera drivers
+- Uninstaller stops/kills app processes, unregisters shell extensions, removes
+  firewall rules, unregisters/stops/deletes `vivoesService`, removes shortcuts
+  and registry keys, removes `$INSTDIR`, and preserves `%APPDATA%\pcsuite`
 - Built artifact (ignored): `work/dist/vivokit-setup-7.2.1.0-slim.exe`
-  — 201.0 MiB, SHA-256 `c692532b6f3c2ffaa0c95fcb89b07b145d31d944bf17eea88dc5712d3b314635`
+  — 201.1 MiB, SHA-256 `75861e2f7bbde729c94a9bb2f623a6202d0a2bece8ec68bddda30ad11eb132c1`
+- Signing build log confirms three signatures with the local certificate:
+  staged `pcsuite.exe`, embedded uninstaller (via `!uninstfinalize`), and the
+  final installer executable. Note: `work/slim-final/pcsuite.exe` itself remains
+  the unsigned repack output; the installer packages the signed copy from
+  `work/nsis-stage/`.
+
+### Self-signed code signing (implemented)
+
+- `scripts/setup-signing-cert.ps1` creates/reuses a local self-signed code
+  signing certificate in `Cert:\CurrentUser\My`:
+  `CN=vivokit local self-signed`, RSA 3072 / SHA-256, 3 years
+- Public cert exported to ignored `work/certs/vivokit-codesign.cer`; thumbprint
+  saved to `work/certs/thumbprint.txt`
+- `scripts/sign-file.ps1` signs with `Set-AuthenticodeSignature` (SHA-256),
+  using .NET `X509Store` so it works from NSIS `!uninstfinalize` as well
+- `build-installer.ps1` signs: staged `pcsuite.exe`, embedded uninstaller via
+  NSIS `!uninstfinalize` (invoked with `pwsh`), and the final installer executable
+- Verified after build:
+  - installer signature: `UnknownError` with signer
+    `CN=vivokit local self-signed`, thumbprint
+    `1060397505C08F7EE805906F4D039C0929AE2AB4`
+  - staged `pcsuite.exe`: same signer/thumbprint
+  - build log: embedded uninstaller temp file also signed with the same signer
+- Signature status is `UnknownError` (self-signed root not trusted). To make it
+  `Valid` locally, manually import `work/certs/vivokit-codesign.cer` into
+  CurrentUser `Trusted Root Certification Authorities` and `Trusted Publishers`.
 
 ### Verification evidence (Sandboxie-Plus `DefaultBox`, unattended)
 
-1. Silent install: `Start.exe /box:DefaultBox /wait ...vivokit-setup-7.2.1.0-slim.exe /S`
-   (`Start.exe /wait` returns early; polled until installer exited)
-   - Installed `451 files, 724.3 MiB` (450 payload + `uninstall-vivokit.exe`)
-   - Desktop `vivokit.lnk`, Start Menu `vivokit` folder and uninstaller present
-2. Launch installed app: `Start.exe /box:DefaultBox C:\Users\admin\AppData\Local\Programs\vivokit\pcsuite.exe`
-   - After 15s: 4 `pcsuite` processes, all `Responding=True`
-   - Sandboxed `AppData\Roaming\pcsuite\config.json` and `Crashpad` created
-3. Silent uninstall: `Start.exe /box:DefaultBox C:\Users\admin\AppData\Local\Programs\vivokit\uninstall-vivokit.exe /S`
-   - Installed directory removed; desktop/Start Menu shortcuts removed
-   - No leftover uninstaller/app processes
-   - `AppData\Roaming\pcsuite\config.json` preserved as designed
+1. Earlier per-user installer round trip (before admin/restore change):
+   - Silent install: 451 files, 724.3 MiB; desktop/Start Menu shortcuts and
+     uninstaller present
+   - Installed app launch: 4 `pcsuite` processes, all `Responding=True`;
+     `AppData\Roaming\pcsuite\config.json` + `Crashpad` created
+   - Silent uninstall: installed dir and shortcuts removed, no leftover
+     processes, `AppData\Roaming\pcsuite\config.json` preserved
+2. Current admin installer (restored flow):
+   - Silent install under Sandboxie succeeded: 447 files, 722.4 MiB under
+     sandboxed `C:\Program Files\vivokit`; all-users Desktop/Start Menu
+     shortcuts and `uninstall-vivokit.exe` present
+   - `pcsuite_.exe` was invoked by the script, but **Sandboxie's Chromium
+     detection injected `--disable-features=PrintCompositorLPAC` into its
+     command line**; `pcsuite_.exe` rejected the extra arg
+     (`not support param :--disable-features=PrintCompositorLPAC`), so its
+     driver/service sub-actions could not be validated inside Sandboxie
+   - Admin NSIS uninstaller exited with code 2 under Sandboxie (self-copy to
+     temp + elevation limitation in sandbox); uninstall behavior of this admin
+     build is not yet verified in a real environment
 
 ## Remaining manual / decision items
 
-- **Drivers & services**: the rebuilt installer only copies files. It does not
-  register `vivoesService`, `vdfs`/Dokan, USB drivers or shell extensions.
-  Decision needed: recover original NSIS driver actions, or let users run
-  `drivers\x64\install.exe` / installer-time optional step manually. Device
-  connection/file transfer could not be validated without these.
+- **Real-environment install test**: run the signed admin installer on a
+  disposable Windows Sandbox/VM and verify `pcsuite_.exe`
+  preinstall/installDrive/postinstall/repairService actually install Dokkan,
+  USB driver, `vivoesService`, shell extensions, firewall rules; then verify
+  uninstall removes them. Sandboxie intercepts `pcsuite_.exe` args and blocks
+  the elevated uninstaller self-copy, so this cannot be automated under
+  Sandboxie.
+- **Trust self-signed cert** (optional, manual): import
+  `work/certs/vivokit-codesign.cer` into CurrentUser Root + Trusted Publishers
+  to turn signature status from `UnknownError` to `Valid`.
 - **Functional device test**: need a real phone (USB/Wi-Fi) to verify device
-  connection, file transfer, album/file management UI flows; sandbox launch only
-  proves the app starts with the repacked ASAR.
+  connection, file transfer, album/file management UI flows.
 - **Packed `node_modules` pruning**: intentionally untouched until runtime
   dependency audit is done (`pinyin`, `pdf-lib`, `jspdf`, `vconsole`, etc.).
-- **Authenticode signing**: rebuilt `pcsuite.exe`/installer are unsigned or
-  local-self-signed only; SmartScreen warnings are expected.

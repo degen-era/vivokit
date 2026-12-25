@@ -31,14 +31,14 @@ rules are shown in the preview and require an explicit decision.
 | `trim-libs-runtime` | `libs/` keep 44 runtime DLLs needed by retained `vdfsPlugin`/`vivorelay`/`vivoesService` | 63 | 66.3 MiB | PE import closure: drop unused Qt5/ffmpeg/opengl/Poco DLLs; ~11.9 MiB kept |
 | `remove-drivers-x86` | `drivers/x86` | 15 | 17.8 MiB | 32-bit host drivers |
 | `remove-vbs` | `vbs/` | 13 | <0.1 MiB | Vendor registry helper scripts |
-| `remove-update-exe` | `update.exe` | 1 | 3.5 MiB | Vendor auto-updater |
-| `remove-pcsuite-underscore` | `pcsuite_.exe` | 1 | 4.4 MiB | Vendor helper executable |
-| `remove-uninst-exe` | `uninst.exe` | 1 | 2.9 MiB | Vendor NSIS uninstaller |
+| `remove-driver-vivoControl` | `drivers/x64/vivoControl` | 3 | 0.2 MiB | Remote-control virtual display driver |
+| `remove-driver-camera-x64` | `drivers/plugins/x64/camera` | 1 | 3.3 MiB | Virtual camera filter (removed vivoCamera) |
+| `remove-driver-camera-x86` | `drivers/plugins/win32/camera` | 1 | 2.7 MiB | Virtual camera filter (removed vivoCamera) |
 
 Result of the local `-Apply -Force` run:
 
-- Removed (not copied to `work/build`): **1,782 files, 749.6 MiB (48.9%)**
-- Staged output: **450 files, 783.9 MiB** (before ASAR/JS/NSIS work)
+- Removed (not copied to `work/build`): **1,786 files, 751.4 MiB (49.0%)**
+- Staged output: **446 files, 782.0 MiB** (before ASAR pruning; 722.4 MiB after ASAR prune)
 - Remaining top-level entries in `work/build`: `adb`, `adb_41`, `drivers` (x64/usb_driver/plugins), `libs` (44 runtime DLLs), `locales`, `resources`, `updateApk`, `vdfs`, `vivoesService`, `vivorelay` + root runtime files
 
 ## Explicitly retained by user decision
@@ -47,6 +47,7 @@ Result of the local `-Apply -Force` run:
 |---|---|---:|---:|---|
 | `keep-vivorelay` | `vivorelay/` | 2 | 4.5 MiB | Relay/clipboard helper kept |
 | `keep-updateApk-rest` | `updateApk/` (after removing `pcsuite-oversea.apk`) | 2 | 30.9 MiB | Phone companion APKs (`pcsuite.apk`, `connbase.apk`) kept |
+| `keep-pcsuite-helper` | `pcsuite_.exe` | 1 | 4.4 MiB | Needed by restored vendor install flow (`preinstall` / `installDrive` / `postinstall` / `repairService`) |
 
 No `pending` slimming decisions remain outside the ASAR candidates below.
 
@@ -71,8 +72,8 @@ No `pending` slimming decisions remain outside the ASAR candidates below.
 - `pcsuite.exe` `ELECTRONASARINTEGRITY` patched: SHA-256 over the raw ASAR JSON
   header changed from `8f1e87f5…` to `0eb42cf0…` (1 occurrence). The exe is
   naturally unsigned afterwards (`HashMismatch`).
-- `work/slim-final/`: **450 files, 724.2 MiB** (from 1,533.4 MiB baseline;
-  −52.8%). `node_modules` inside the ASAR is intentionally untouched pending
+- `work/slim-final/`: **446 files, 722.4 MiB** (from 1,533.4 MiB baseline;
+  −52.9%). `node_modules` inside the ASAR is intentionally untouched pending
   a runtime dependency audit.
 
 ## Next steps

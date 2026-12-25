@@ -5,11 +5,14 @@ Local-first tooling for slimming down **vivo Office Kit (vivo办公套件) PC Su
 
 > **Status:** local tooling covers repo bootstrap, audit, unpack/verify, ASAR
 > pack/verify/extract, approved slimming, ASAR pruning/repack,
-> `ELECTRONASARINTEGRITY` patching, and a rebuilt per-user NSIS installer
-> (`work/slim-final` = 724.2 MiB, −52.8% vs baseline; installer 201.0 MiB).
-> Silent install → launch → silent uninstall was verified unattended under
-> Sandboxie-Plus. Remaining manual items (drivers/services registration, real
-> phone functional test) are listed in `docs/installer-rebuild.md`.
+> `ELECTRONASARINTEGRITY` patching, a rebuilt admin NSIS installer that restores
+> the vendor `pcsuite_.exe` driver/service install flow, and local self-signed
+> code signing for `pcsuite.exe`, embedded uninstaller and installer.
+> `work/slim-final` = 446 files, 722.4 MiB (−52.9% vs baseline); signed installer
+> = 201.1 MiB, SHA-256 `75861e2f…132c1`. Sandbox cleanup (`DefaultBox`) completed.
+> Remaining manual items (real-environment driver/service + uninstaller test,
+> optional cert trust import, real phone functional test) are listed in
+> `docs/installer-rebuild.md`.
 >
 > This repository is source-only and local-first. It does **not** contain, and
 > must never contain, vivo binaries, installers, extracted vendor files or
