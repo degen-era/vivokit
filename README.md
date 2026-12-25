@@ -67,7 +67,6 @@ slim/                 manifest.json + overlays/ + patches/
 scripts/              unpack / asar / apply-slim / build-installer tooling
 installer/            NSIS installer script and resources (text only)
 tests/                synthetic fixtures and unit tests
-.github/workflows/    CI for when the repo is published
 ```
 
 ## Local workflow
