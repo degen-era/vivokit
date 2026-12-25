@@ -26,7 +26,7 @@ jobs:
         run: node --check scripts/asar.mjs; node --check scripts/repack-app.mjs
       - name: Run asar tests
         shell: pwsh
-        run: node --test tests/
+        run: node --test tests/asar.test.mjs
       - name: PowerShell parser check
         shell: pwsh
         run: |
