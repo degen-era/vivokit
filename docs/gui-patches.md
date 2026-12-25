@@ -47,7 +47,7 @@ Patch:
 | `settings-menu-arrays-prune` | `renderer.js` | settings sidebar/routes keep `通用设置 / 隐私保护 / 版本信息 / 意见反馈`; remove sync/account and featureSet (pcScreen/note/calendar/recorder/vTalk) sections |
 | `common-hide-theme-option` | `renderer.js` | hide 外观主题色 selector in 通用设置 |
 | `force-dark-theme-renderer` / `force-dark-theme-change` / `force-dark-theme-main` | `renderer.js`, `main.js` | force dark theme in renderer storage/changeTheme and main-process window/loading color fallbacks |
-| `renew-vivokit-page` | `renderer.js` | restore 版本信息 page but remove update progress/check-update/download/old links & copyright; add vivokit slim info, non-official disclaimer and `https://github.com/xinvxueyuan/vivokit` patch link |
+| `renew-vivokit-page` | `renderer.js` | restore 版本信息 page but remove update progress/check-update/download/old links & copyright; add vivokit slim info, non-official disclaimer and `https://github.com/degen-era/vivokit` patch link |
 | `settings-default-common` / `settings-initial-key-common` | `renderer.js` | 设置 dialog opens 通用设置 by default instead of removed sync page |
 | `common-hide-photo-backup` | `renderer.js` | remove 图片视频备份至 path option |
 | `common-hide-device-backup` | `renderer.js` | remove 整机数据备份至 path option |
@@ -74,7 +74,7 @@ Automated Windows Sandbox run (`out12`, installed + 由此开启 → close login
 - `05-renew.png`: version page shows vivo办公套件 v7.2.1 header plus:
   - `vivokit 精简修补版 · 基于 vivo办公套件 7.2.1.0`
   - third-party/non-official disclaimer
-  - `修补与更新发布：https://github.com/xinvxueyuan/vivokit`
+  - `修补与更新发布：https://github.com/degen-era/vivokit`
   - no update/download buttons, no old协议/隐私/版权 links
 - All 46 GUI patch rules applied and every patched JS file passed `node --check`
 

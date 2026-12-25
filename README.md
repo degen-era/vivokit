@@ -1,5 +1,7 @@
 # vivokit
 
+Repository: <https://github.com/degen-era/vivokit>
+
 Local-first tooling for slimming down **vivo Office Kit (vivo办公套件) PC Suite
 7.2.1.0-cn** and rebuilding a trimmed installer.
 
@@ -10,7 +12,7 @@ Local-first tooling for slimming down **vivo Office Kit (vivo办公套件) PC Su
 > state (config.ini / database / registry / vbs), and local self-signed code
 > signing for `pcsuite.exe`, embedded uninstaller and installer.
 > `work/slim-final` = 459 files, 724.7 MiB (−52.7% vs baseline); signed installer
-> = 201.4 MiB, SHA-256 `446a97f1…98d0e9`. GUI patches (`slim/gui-patches.json`,
+> = 201.4 MiB, SHA-256 `1e7a7dfe…5cca86`. GUI patches (`slim/gui-patches.json`,
 > 46 rules) fix the QR-login dialog hang, force dark theme, restore 版本信息
 > with vivokit patch info/link, keep 验证码接力/图片接力 in the device feature
 > menu, and hide removed features/options across login, sidebar, home, device
