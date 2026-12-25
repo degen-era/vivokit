@@ -44,7 +44,10 @@ Patch:
 
 | Patch | File | Effect |
 |---|---|---|
-| `settings-menu-arrays-prune` | `renderer.js` | settings sidebar/routes keep only `通用设置 / 隐私保护 / 意见反馈`; remove sync/account, featureSet (pcScreen/note/calendar/recorder/vTalk) and renew (auto-update) sections |
+| `settings-menu-arrays-prune` | `renderer.js` | settings sidebar/routes keep `通用设置 / 隐私保护 / 版本信息 / 意见反馈`; remove sync/account and featureSet (pcScreen/note/calendar/recorder/vTalk) sections |
+| `common-hide-theme-option` | `renderer.js` | hide 外观主题色 selector in 通用设置 |
+| `force-dark-theme-renderer` / `force-dark-theme-change` / `force-dark-theme-main` | `renderer.js`, `main.js` | force dark theme in renderer storage/changeTheme and main-process window/loading color fallbacks |
+| `renew-vivokit-page` | `renderer.js` | restore 版本信息 page but remove update progress/check-update/download/old links & copyright; add vivokit slim info, non-official disclaimer and `https://github.com/xinvxueyuan/vivokit` patch link |
 | `settings-default-common` / `settings-initial-key-common` | `renderer.js` | 设置 dialog opens 通用设置 by default instead of removed sync page |
 | `common-hide-photo-backup` | `renderer.js` | remove 图片视频备份至 path option |
 | `common-hide-device-backup` | `renderer.js` | remove 整机数据备份至 path option |
@@ -53,7 +56,7 @@ Patch:
 | `privacy-hide-calendar/todo/note/record` | `renderer.js` | home-privacy page: keep only 相册 privacy switch |
 | `privacy-hide-screen-projection` | `renderer.js` | remove 手机投屏隐私保护 switch |
 | `connection-hide-screen-functions` | `components-connection.js` | device feature menu: remove vivoScreen/extScreen actions |
-| `connection-hide-removed-more-features` | `components-connection.js` | more-feature menu keeps only super clipboard; remove share camera / call relay / verify code / notify-picture relay / note interwork |
+| `connection-hide-removed-more-features` | `components-connection.js` | more-feature menu keeps super clipboard, **验证码接力 (VERIFY_CODE)** and **图片接力 (PICTURE_RELAY)**; remove share camera / call relay / notify relay / note interwork |
 | `connection-usb-support-list` | `components-connection.js` | cloud-connect success dialog feature list: remove 投屏/键鼠协同/备份 |
 | `device-hide-screen` / `device-hide-pc-mode` / `device-hide-ext-screen` / `device-hide-album-backup` | `137.js` | device card action buttons: remove 手机投屏 / 电脑模式 / 屏幕扩展 / 图片视频备份 (keep file manager / 随心传) |
 | `settings-banner-hide-sync-cloud` | `app-components.js` | remove sync-switch / album optimize / cloud-space / mobile-sync banners on all pages |
@@ -65,9 +68,16 @@ Patch:
 
 ## Verification
 
-Automated Windows Sandbox run (`out10`, installed + clicked 由此开启 → close login → 设置):
-- `02-after-open.png`: home page only 设备互联; sidebar only 首页/连接设备/相册/设置; login dialog login form without removed-feature promo slides
-- `04-settings.png`: settings sidebar only 通用设置 / 隐私保护 / 意见反馈; 通用设置 page only shows 电脑名称 / 接收文件保存至 / 接收通知提醒 / 开机时自动启动 / 外观主题色 / 关闭主面板 (no backup/AI/telemetry options)
-- All patched JS files passed `node --check` during repack (41 rules applied)
+Automated Windows Sandbox run (`out12`, installed + 由此开启 → close login → 设置 → 版本信息):
+- `02-home.png`: dark theme applied to whole UI; sidebar only 首页/连接设备/相册/设置; home only 设备互联; login dialog without removed-feature promo slides
+- `04-settings.png`: settings sidebar 通用设置 / 隐私保护 / 版本信息 / 意见反馈; 通用设置 has no 外观主题色 option
+- `05-renew.png`: version page shows vivo办公套件 v7.2.1 header plus:
+  - `vivokit 精简修补版 · 基于 vivo办公套件 7.2.1.0`
+  - third-party/non-official disclaimer
+  - `修补与更新发布：https://github.com/xinvxueyuan/vivokit`
+  - no update/download buttons, no old协议/隐私/版权 links
+- All 46 GUI patch rules applied and every patched JS file passed `node --check`
 
-QR login completion still requires a real phone scan; the non-blocking callback change is covered by static patch application + syntax check.
+QR login completion and verification-code/picture relay UI require a real phone
+session; the non-blocking login callback and restored relay menu entries are
+covered by patch application + syntax check.
