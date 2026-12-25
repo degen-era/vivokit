@@ -10,10 +10,12 @@ Local-first tooling for slimming down **vivo Office Kit (vivo办公套件) PC Su
 > state (config.ini / database / registry / vbs), and local self-signed code
 > signing for `pcsuite.exe`, embedded uninstaller and installer.
 > `work/slim-final` = 459 files, 724.7 MiB (−52.7% vs baseline); signed installer
-> = 201.4 MiB, SHA-256 `91928ef8…af860`. Install → welcome UI → full uninstall
-> verified automatically in Windows Sandbox. Remaining manual items (real phone
-> functional test, Dokan/USB driver uninstall decision, optional cert trust) are
-> listed in `docs/installer-rebuild.md`.
+> = 201.4 MiB, SHA-256 `c47a155a…83e47`. GUI patches (`slim/gui-patches.json`)
+> fix the QR-login dialog hang and hide removed features (notes/calendar/
+> recorder/cloud/tools/remote-control slides) from sidebar/home/login carousel.
+> Install → UI → full uninstall verified automatically in Windows Sandbox.
+> Remaining manual items (real phone functional test, Dokan/USB driver uninstall
+> decision, optional cert trust) are listed in `docs/installer-rebuild.md`.
 >
 > This repository is source-only and local-first. It does **not** contain, and
 > must never contain, vivo binaries, installers, extracted vendor files or
@@ -109,6 +111,7 @@ instead of being treated as empty.
 - [`docs/architecture.md`](docs/architecture.md) — installed layout and component map
 - [`docs/audit-7.2.1.0-cn.md`](docs/audit-7.2.1.0-cn.md) — generated size audit
 - [`docs/slimming.md`](docs/slimming.md) — approved/pending slimming decisions
+- [`docs/gui-patches.md`](docs/gui-patches.md) — login-hang fix and hidden GUI features
 - [`docs/installer-rebuild.md`](docs/installer-rebuild.md) — NSIS findings and rebuild plan
 
 ## License

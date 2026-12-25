@@ -262,6 +262,29 @@ try {
     if (missing.length > 0) die(`pruning broke ${htmlName}: missing referenced assets: ${missing.join(', ')}`);
   }
 
+  // Apply literal GUI patch rules (login flow / hidden removed features) to staged files.
+  const guiPatchStats = [];
+  const guiPatchPath = path.join(repoRoot, 'slim', 'gui-patches.json');
+  if (fs.existsSync(guiPatchPath)) {
+    const patchConfig = JSON.parse(fs.readFileSync(guiPatchPath, 'utf8'));
+    for (const rule of patchConfig.rules || []) {
+      const target = path.join(stageDir, ...rule.file.split('/'));
+      if (!fs.existsSync(target)) die(`GUI patch ${rule.id}: file missing: ${rule.file}`);
+      let text = fs.readFileSync(target, 'utf8');
+      const count = text.split(rule.find).length - 1;
+      if (count === 0) die(`GUI patch ${rule.id}: target text not found in ${rule.file}`);
+      if (!rule.all && count > 1) die(`GUI patch ${rule.id}: expected 1 match, found ${count} in ${rule.file}`);
+      text = rule.all ? text.split(rule.find).join(rule.replace) : text.replace(rule.find, rule.replace);
+      fs.writeFileSync(target, text, 'utf8');
+      if (target.endsWith('.js')) {
+        const chk = spawnSync(process.execPath, ['--check', target], { encoding: 'utf8' });
+        if (chk.status !== 0) die(`GUI patch ${rule.id}: patched ${rule.file} failed syntax check: ${chk.stderr}`);
+      }
+      guiPatchStats.push({ id: rule.id, file: rule.file, matches: count });
+      console.log(`applied GUI patch ${rule.id} (${rule.file}, ${count} match${count === 1 ? '' : 'es'})`);
+    }
+  }
+
   // Keep only unpacked files that still exist in staging.
   const unpackedList = unpackedActual.map((f) => f.rel).filter((rel) => fs.existsSync(path.join(stageDir, ...rel.split('/')))).sort();
   assertFreshDir(outDir, 'out dir');
@@ -328,6 +351,7 @@ try {
     removedCount,
     removedBytes,
     removedByRule: Object.fromEntries(removedByRule),
+    guiPatches: guiPatchStats,
     emptyDirsRemoved,
     integrityOccurrencesReplaced: replaced,
     finalTree: { files: finalFiles.length, bytes: finalFiles.reduce((a, b) => a + b.size, 0) },

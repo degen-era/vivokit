@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "description": "Post-prune GUI patch rules applied to extracted ASAR files by scripts/repack-app.mjs. No vendor code is stored here, only literal find/replace rules.",
+  "rules": [
+    {
+      "id": "login-close-without-sync-wait",
+      "file": "dist/electron/renderer.js",
+      "description": "After scan login success, do not await user-detail/account-sync/check-local-data paths that depend on removed SyncService; emit loginCallBack immediately.",
+      "find": "yield this.setLoginMode(T.UseLoginMode.LAST_MODE),yield this.getFirstUserInfo(),yield this.initAccountSetUpInfo(),this.triggerLoginCheckLocalData({openId:a}),s.default.removeItem(\"calendarType\"),this.clearSession(),this.$emit(\"loginCallBack\")",
+      "replace": "this.setLoginMode(T.UseLoginMode.LAST_MODE),Promise.resolve(this.getFirstUserInfo()).catch(function(){}),Promise.resolve(this.initAccountSetUpInfo()).catch(function(){}),s.default.removeItem(\"calendarType\"),this.clearSession(),this.$emit(\"loginCallBack\")"
+    },
+    {
+      "id": "login-iframe-close-nonblocking",
+      "file": "dist/electron/renderer.js",
+      "description": "Non-blocking login callback for iframe reload path.",
+      "find": "yield this.getFirstUserInfo(),this.$emit(\"loginCallBack\")",
+      "replace": "Promise.resolve(this.getFirstUserInfo()).catch(function(){}),this.$emit(\"loginCallBack\")"
+    },
+    {
+      "id": "hide-login-promo-swiper",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide login dialog feature carousel (mirroring/remote/sync slides for removed features).",
+      "find": "e.visible&&e.swipers.length&&!e.isEx&&!e.showNetErrorCover?",
+      "replace": "e.visible&&!1&&e.swipers.length&&!e.isEx&&!e.showNetErrorCover?"
+    },
+    {
+      "id": "hide-removed-modules-sidebar",
+      "file": "dist/electron/renderer.js",
+      "description": "Keep only album module in sidebar/home module order (hide note, calendar, record, vivoControl, cloud/VClaw).",
+      "find": "get filteredModuleOrderList(){return this.moduleOrderList.filter(e=>\"vivoControl\"!==e)}",
+      "replace": "get filteredModuleOrderList(){return this.moduleOrderList.filter(e=>\"album\"===e)}"
+    },
+    {
+      "id": "module-order-album-only",
+      "file": "dist/electron/renderer.js",
+      "description": "getModuleOrderList returns only album module.",
+      "find": "const e=p?g?[\"note\"]:[\"note\",\"vivoControl\"]:[\"note\",\"calendar\",\"album\",\"record\",\"vivoControl\"],a=!!",
+      "replace": "const e=[\"album\"],a=!!"
+    },
+    {
+      "id": "hide-tools-menu",
+      "file": "dist/electron/renderer.js",
+      "description": "Hide ToolsMenu/ToolsGuide (remote control + vivoClaw entries).",
+      "find": "e.sys.isWeb?e._e():i(\"div\",{staticStyle:{position:\"relative\",\"margin-bottom\":\"24px\"}},[i(\"ToolsMenu\"",
+      "replace": "!0?e._e():i(\"div\",{staticStyle:{position:\"relative\",\"margin-bottom\":\"24px\"}},[i(\"ToolsMenu\""
+    },
+    {
+      "id": "hide-home-calendar",
+      "file": "dist/electron/137.js",
+      "description": "Hide CalendarCard on home page",
+      "find": "i(\"CalendarCard\",{ref:\"calendarCardRef\"})",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "hide-home-todo",
+      "file": "dist/electron/137.js",
+      "description": "Hide TodoCard on home page",
+      "find": "i(\"TodoCard\",{ref:\"todoCardRef\",attrs:{isWrap:e.isExColumn}})",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "hide-home-note",
+      "file": "dist/electron/137.js",
+      "description": "Hide NoteCard on home page",
+      "find": "i(\"NoteCard\",{ref:\"noteCardRef\"})",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "hide-home-cloud",
+      "file": "dist/electron/137.js",
+      "description": "Hide CloudCard (contacts/browser/intercept/cloud disk/find device) on home page",
+      "find": "i(\"CloudCard\")",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "hide-home-record",
+      "file": "dist/electron/137.js",
+      "description": "Hide RecordCard on home page",
+      "find": "i(\"RecordCard\",{ref:\"recordCardRef\"})",
+      "replace": "e._e()",
+      "all": true
+    },
+    {
+      "id": "carousel-remove-1",
+      "file": "dist/electron/components-connection.js",
+      "description": "Remove slide for a removed feature (cast/data-sync/task-relay/remote-control) from connection carousel; keep file-access slide.",
+      "find": "{title:\"\"+r.default.t(\"connection.jing-xiang-tou-ping\"),desc:\"\"+r.default.t(\"connection.connectionCarouselDesc1\"),imgUrl:i(3096)},",
+      "replace": "",
+      "all": true
+    },
+    {
+      "id": "carousel-remove-2",
+      "file": "dist/electron/components-connection.js",
+      "description": "Remove slide for a removed feature (cast/data-sync/task-relay/remote-control) from connection carousel; keep file-access slide.",
+      "find": "{title:\"\"+r.default.t(\"connection.shu-ju-tong-bu\"),desc:\"\"+r.default.t(\"connection.connectionCarouselDesc3\"),imgUrl:i(3098)},",
+      "replace": "",
+      "all": true
+    },
+    {
+      "id": "carousel-remove-3",
+      "file": "dist/electron/components-connection.js",
+      "description": "Remove slide for a removed feature (cast/data-sync/task-relay/remote-control) from connection carousel; keep file-access slide.",
+      "find": "{title:\"\"+r.default.t(\"connection.shu-ju-tong-bu\"),desc:\"笔记日程，协同更流畅\",imgUrl:i(3098)},",
+      "replace": "",
+      "all": true
+    },
+    {
+      "id": "carousel-remove-4",
+      "file": "dist/electron/components-connection.js",
+      "description": "Remove slide for a removed feature (cast/data-sync/task-relay/remote-control) from connection carousel; keep file-access slide.",
+      "find": "{title:\"\"+r.default.t(\"connection.ren-wu-jie-li\"),desc:\"\"+r.default.t(\"connection.connectionCarouselDesc4\"),imgUrl:i(3099)}",
+      "replace": "",
+      "all": true
+    },
+    {
+      "id": "carousel-remove-6",
+      "file": "dist/electron/components-connection.js",
+      "description": "Remove slide for a removed feature (cast/data-sync/task-relay/remote-control) from connection carousel; keep file-access slide.",
+      "find": "{title:\"\"+r.default.t(\"connection.yuan-kong-dian-nao\"),desc:\"\"+r.default.t(\"connection.connectionCarouselDesc5\"),imgUrl:i(3100)}",
+      "replace": "",
+      "all": true
+    }
+  ]
+}
