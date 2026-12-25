@@ -207,11 +207,11 @@
       "reason": "32-bit host drivers. Removed per scope decision."
     },
     {
-      "id": "remove-vbs",
+      "id": "keep-vbs",
       "action": "remove",
       "target": "vbs",
-      "status": "approved",
-      "reason": "Registry helper scripts for vendor installer/uninstaller; replaced by rebuilt NSIS installer."
+      "status": "keep",
+      "reason": "Required at runtime by main process (setExternalVBSLocation to <exe>/../vbs; registry access via cscript/regList.wsf)."
     },
     {
       "id": "remove-update-exe",
@@ -289,14 +289,6 @@
         "id": "remove-ai-talk",
         "glob": "dist/electron/ai-talk/**",
         "reason": "AI talk assets"
-      },
-      {
-        "id": "remove-note-chunks",
-        "paths": [
-          "dist/electron/app-modules-note.js",
-          "dist/electron/note-toolbar.js"
-        ],
-        "reason": "Notes feature chunks"
       }
     ],
     "rendererLocales": {

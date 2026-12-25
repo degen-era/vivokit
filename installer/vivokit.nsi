@@ -81,42 +81,74 @@ FunctionEnd
 
 Function RegisterShellExtensions
   ${If} ${RunningX64}
-    ${If} ${FileExists} "$INSTDIR\drivers\plugins\vivoShellExtensionx64.dll"
-      nsExec::ExecToLog '"$WINDIR\Sysnative\regsvr32.exe" /s "$INSTDIR\drivers\plugins\vivoShellExtensionx64.dll"'
+    ${If} ${FileExists} "$APPDATA\pcsuite\shellextension\vivoShellExtensionx64.dll"
+      nsExec::ExecToLog '"$WINDIR\Sysnative\regsvr32.exe" /s "$APPDATA\pcsuite\shellextension\vivoShellExtensionx64.dll"'
     ${EndIf}
   ${EndIf}
-  ${If} ${FileExists} "$INSTDIR\drivers\plugins\vivoShellExtensionx86.dll"
+  ${If} ${FileExists} "$APPDATA\pcsuite\shellextension\vivoShellExtensionx86.dll"
     ${If} ${RunningX64}
-      nsExec::ExecToLog '"$WINDIR\Sysnative\regsvr32.exe" /s "$INSTDIR\drivers\plugins\vivoShellExtensionx86.dll"'
+      nsExec::ExecToLog '"$WINDIR\Sysnative\regsvr32.exe" /s "$APPDATA\pcsuite\shellextension\vivoShellExtensionx86.dll"'
     ${Else}
-      nsExec::ExecToLog '"$WINDIR\System32\regsvr32.exe" /s "$INSTDIR\drivers\plugins\vivoShellExtensionx86.dll"'
+      nsExec::ExecToLog '"$WINDIR\System32\regsvr32.exe" /s "$APPDATA\pcsuite\shellextension\vivoShellExtensionx86.dll"'
     ${EndIf}
   ${EndIf}
 FunctionEnd
 
 Function un.UnregisterShellExtensions
   ${If} ${RunningX64}
-    ${If} ${FileExists} "$INSTDIR\drivers\plugins\vivoShellExtensionx64.dll"
-      nsExec::ExecToLog '"$WINDIR\Sysnative\regsvr32.exe" /s /u "$INSTDIR\drivers\plugins\vivoShellExtensionx64.dll"'
+    ${If} ${FileExists} "$APPDATA\pcsuite\shellextension\vivoShellExtensionx64.dll"
+      nsExec::ExecToLog '"$WINDIR\Sysnative\regsvr32.exe" /s /u "$APPDATA\pcsuite\shellextension\vivoShellExtensionx64.dll"'
     ${EndIf}
   ${EndIf}
-  ${If} ${FileExists} "$INSTDIR\drivers\plugins\vivoShellExtensionx86.dll"
+  ${If} ${FileExists} "$APPDATA\pcsuite\shellextension\vivoShellExtensionx86.dll"
     ${If} ${RunningX64}
-      nsExec::ExecToLog '"$WINDIR\Sysnative\regsvr32.exe" /s /u "$INSTDIR\drivers\plugins\vivoShellExtensionx86.dll"'
+      nsExec::ExecToLog '"$WINDIR\Sysnative\regsvr32.exe" /s /u "$APPDATA\pcsuite\shellextension\vivoShellExtensionx86.dll"'
     ${Else}
-      nsExec::ExecToLog '"$WINDIR\System32\regsvr32.exe" /s /u "$INSTDIR\drivers\plugins\vivoShellExtensionx86.dll"'
+      nsExec::ExecToLog '"$WINDIR\System32\regsvr32.exe" /s /u "$APPDATA\pcsuite\shellextension\vivoShellExtensionx86.dll"'
     ${EndIf}
   ${EndIf}
 FunctionEnd
 
 Section "vivokit" SecMain
-  SetRegView 64
-  SetShellVarContext all
   SetOutPath "$INSTDIR"
   File /r "${SRC_DIR}\*.*"
 
   WriteUninstaller "$INSTDIR\uninstall-vivokit.exe"
 
+  ; Per-user runtime files expected by the main process (current user context).
+  SetShellVarContext current
+  CreateDirectory "$APPDATA\pcsuite"
+  CreateDirectory "$APPDATA\pcsuite\database"
+  WriteINIStr "$APPDATA\pcsuite\config.ini" "PCSuite" "PCSuiteVer" "7.2.1.0"
+  WriteINIStr "$APPDATA\pcsuite\config.ini" "PCSuite" "PcsuitePath" "$INSTDIR"
+  WriteINIStr "$APPDATA\pcsuite\config.ini" "PCSuite" "InstPath" "$INSTDIR"
+  WriteINIStr "$APPDATA\pcsuite\config.ini" "PCSuite" "WsUrl" "ws://127.0.0.1:9199"
+  WriteINIStr "$APPDATA\pcsuite\config.ini" "PCSuite" "LanguageTag" "zh-CN"
+  WriteINIStr "$APPDATA\pcsuite\config.ini" "PCSuite" "LanguageID" "2052"
+  WriteINIStr "$APPDATA\pcsuite\config.ini" "PCSuite" "UpgradeFlag" "0"
+  WriteINIStr "$APPDATA\pcsuite\config.ini" "PCSuite" "CoverFlag" "0"
+
+  ; Original vendor registry layout (32-bit view -> HKLM\SOFTWARE\WOW6432Node\pcsuite).
+  SetRegView 32
+  WriteRegStr HKLM "Software\pcsuite" "InstPath" "$INSTDIR"
+  WriteRegStr HKLM "Software\pcsuite" "AppData" "$APPDATA"
+  WriteRegStr HKLM "Software\pcsuite" "AppId" "com.vivo.pcsuite"
+  WriteRegStr HKLM "Software\pcsuite" "Version" "7.2.1.0"
+  WriteRegStr HKLM "Software\pcsuite" "UpdateCount" "0"
+  WriteRegStr HKLM "Software\pcsuite" "OsUserName" "$%USERNAME%"
+  WriteRegStr HKLM "Software\pcsuite" "LanguageID" "2052"
+  WriteRegStr HKLM "Software\pcsuite\StorageDir" "path" "$APPDATA\pcsuite"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\pcsuite" "DisplayName" "vivo办公套件"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\pcsuite" "DisplayVersion" "7.2.1.0"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\pcsuite" "Publisher" "维沃移动通信有限公司"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\pcsuite" "DisplayIcon" "$INSTDIR\pcsuite.exe"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\pcsuite" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\pcsuite" "UninstallString" '"$INSTDIR\uninstall-vivokit.exe"'
+  WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\pcsuite" "EstimatedSize" 740000
+
+  ; Machine-wide entries.
+  SetShellVarContext all
+  SetRegView 64
   WriteRegStr HKLM "${APP_KEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKLM "${APP_KEY}" "Version" "${APP_VERSION}"
 
@@ -128,6 +160,11 @@ Section "vivokit" SecMain
   WriteRegStr HKLM "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall-vivokit.exe" /S'
   WriteRegDWORD HKLM "${UNINST_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINST_KEY}" "NoRepair" 1
+
+  ; Copy shell extension DLLs to ProgramData (all-users $APPDATA) like the vendor installer.
+  CreateDirectory "$APPDATA\pcsuite\shellextension"
+  CopyFiles /SILENT "$INSTDIR\drivers\plugins\vivoShellExtensionx64.dll" "$APPDATA\pcsuite\shellextension"
+  CopyFiles /SILENT "$INSTDIR\drivers\plugins\vivoShellExtensionx86.dll" "$APPDATA\pcsuite\shellextension"
 
   CreateDirectory "$SMPROGRAMS\vivokit"
   CreateShortCut "$SMPROGRAMS\vivokit\vivokit.lnk" "$INSTDIR\pcsuite.exe"
@@ -149,13 +186,27 @@ Section "vivokit" SecMain
   nsExec::ExecToLog '"$INSTDIR\pcsuite_.exe" repairService'
 SectionEnd
 
+Function un.StopEverythingService
+  IfFileExists "$INSTDIR\drivers\x64\Everything\Everything.exe" 0 done
+    nsExec::ExecToLog '"$INSTDIR\drivers\x64\Everything\Everything.exe" -stop-service'
+    nsExec::ExecToLog 'net.exe stop "Everything"'
+    nsExec::ExecToStack 'cmd.exe /c sc.exe qc "Everything" | findstr /i /c:"$INSTDIR\drivers\x64\Everything\Everything.exe"'
+    Pop $0
+    Pop $1
+    StrCmp $0 "0" 0 done
+      nsExec::ExecToLog '"$INSTDIR\drivers\x64\Everything\Everything.exe" -uninstall-service'
+  done:
+FunctionEnd
+
 Section "Uninstall"
   SetRegView 64
   SetShellVarContext all
 
   nsExec::ExecToLog 'taskkill.exe /F /IM pcsuite.exe /T'
+  nsExec::ExecToLog 'taskkill.exe /F /IM adb.exe /T'
   Call un.UnregisterShellExtensions
   Call un.RemoveFirewallRules
+  Call un.StopEverythingService
 
   ; Unregister vivoesService (both architectures if present).
   ${If} ${FileExists} "$INSTDIR\vivoesService\x64\vivoesService_x64.exe"
@@ -172,8 +223,20 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\vivokit\卸载 vivokit.lnk"
   RMDir "$SMPROGRAMS\vivokit"
 
+  ; Remove copied shell extension DLLs (all-users $APPDATA = ProgramData).
+  Delete "$APPDATA\pcsuite\shellextension\vivoShellExtensionx64.dll"
+  Delete "$APPDATA\pcsuite\shellextension\vivoShellExtensionx86.dll"
+  RMDir "$APPDATA\pcsuite\shellextension"
+  RMDir "$APPDATA\pcsuite"
+
   DeleteRegKey HKLM "${UNINST_KEY}"
   DeleteRegKey HKLM "${APP_KEY}"
+
+  ; Remove original-layout keys written in 32-bit view.
+  SetRegView 32
+  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\pcsuite"
+  DeleteRegKey HKLM "Software\pcsuite\StorageDir"
+  DeleteRegKey HKLM "Software\pcsuite"
 
   ; User data under %APPDATA%\pcsuite is intentionally preserved.
   RMDir /r "$INSTDIR"

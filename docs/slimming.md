@@ -38,8 +38,8 @@ rules are shown in the preview and require an explicit decision.
 Result of the local `-Apply -Force` run:
 
 - Removed (not copied to `work/build`): **1,786 files, 751.4 MiB (49.0%)**
-- Staged output: **446 files, 782.0 MiB** (before ASAR pruning; 722.4 MiB after ASAR prune)
-- Remaining top-level entries in `work/build`: `adb`, `adb_41`, `drivers` (x64/usb_driver/plugins), `libs` (44 runtime DLLs), `locales`, `resources`, `updateApk`, `vdfs`, `vivoesService`, `vivorelay` + root runtime files
+- Staged output: **459 files, 782.0 MiB** (before ASAR pruning; 724.7 MiB after ASAR prune)
+- Remaining top-level entries in `work/build`: `adb`, `adb_41`, `drivers` (x64/usb_driver/plugins), `libs` (44 runtime DLLs), `locales`, `resources`, `updateApk`, `vbs`, `vdfs`, `vivoesService`, `vivorelay` + root runtime files
 
 ## Explicitly retained by user decision
 
@@ -48,6 +48,7 @@ Result of the local `-Apply -Force` run:
 | `keep-vivorelay` | `vivorelay/` | 2 | 4.5 MiB | Relay/clipboard helper kept |
 | `keep-updateApk-rest` | `updateApk/` (after removing `pcsuite-oversea.apk`) | 2 | 30.9 MiB | Phone companion APKs (`pcsuite.apk`, `connbase.apk`) kept |
 | `keep-pcsuite-helper` | `pcsuite_.exe` | 1 | 4.4 MiB | Needed by restored vendor install flow (`preinstall` / `installDrive` / `postinstall` / `repairService`) |
+| `keep-vbs` | `vbs/` | 13 | <0.1 MiB | Needed at runtime (`setExternalVBSLocation(<exe>/../vbs)`, cscript registry helpers) |
 
 No `pending` slimming decisions remain outside the ASAR candidates below.
 
@@ -56,24 +57,26 @@ No `pending` slimming decisions remain outside the ASAR candidates below.
 `work/build/resources/app.asar` + its `.unpacked` directory were rebuilt into
 `work/repacked/` (and materialized as `work/slim-final/`):
 
-- Pruned: **455 files, 58.2 MiB**
+- Pruned: **453 files, 55.9 MiB**
   - `dist/electron/static/tinymce` (notes editor): 354 files, 38.9 MiB
   - `dist/electron/media/ai-thinking--mp4.mp4`: 9.8 MiB
   - `dist/electron/media/*-ex-*`: 4 files, 3.1 MiB
   - `dist/electron/media/*coordination*`: 11 files, 0.5 MiB
   - `dist/electron/media/extended-screen-*`: 4 files, 0.2 MiB
   - `dist/electron/ai-talk`: 3 files, 0.4 MiB
-  - `dist/electron/app-modules-note.js`, `note-toolbar.js`: 2 files, 2.3 MiB
   - `dist/electron/locales`: dropped 76 locale dirs; kept `en_GB`, `en_US`, `zh_CN`, `zh_HK`, `zh_TW`
+- **Kept `app-modules-note.js` and `note-toolbar.js`**: `index.html` directly
+  loads `app-modules-note.js`; removing it caused the welcome page to hang white.
+  `repack-app.mjs` now guards every HTML `src`/`href` asset before packing.
 - Dropped stale index entries: declared unpacked entries 5,595 → only the 268
-  actual unpacked files were kept; header entries 28,939 → 23,157.
-- Repacked ASAR: 420,749,082 → 358,244,630 bytes; `asar.mjs verify` passes
-  (22,889 packed + 268 unpacked, 0 failed).
+  actual unpacked files were kept; header entries 28,939 → 23,159.
+- Repacked ASAR: 420,749,082 → 360,644,767 bytes; `asar.mjs verify` passes
+  (22,891 packed + 268 unpacked, 0 failed).
 - `pcsuite.exe` `ELECTRONASARINTEGRITY` patched: SHA-256 over the raw ASAR JSON
-  header changed from `8f1e87f5…` to `0eb42cf0…` (1 occurrence). The exe is
+  header changed from `8f1e87f5…` to `563ee748…` (1 occurrence). The exe is
   naturally unsigned afterwards (`HashMismatch`).
-- `work/slim-final/`: **446 files, 722.4 MiB** (from 1,533.4 MiB baseline;
-  −52.9%). `node_modules` inside the ASAR is intentionally untouched pending
+- `work/slim-final/`: **459 files, 724.7 MiB** (from 1,533.4 MiB baseline;
+  −52.7%). `node_modules` inside the ASAR is intentionally untouched pending
   a runtime dependency audit.
 
 ## Next steps

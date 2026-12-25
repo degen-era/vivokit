@@ -4,15 +4,16 @@ Local-first tooling for slimming down **vivo Office Kit (vivo办公套件) PC Su
 7.2.1.0-cn** and rebuilding a trimmed installer.
 
 > **Status:** local tooling covers repo bootstrap, audit, unpack/verify, ASAR
-> pack/verify/extract, approved slimming, ASAR pruning/repack,
-> `ELECTRONASARINTEGRITY` patching, a rebuilt admin NSIS installer that restores
-> the vendor `pcsuite_.exe` driver/service install flow, and local self-signed
-> code signing for `pcsuite.exe`, embedded uninstaller and installer.
-> `work/slim-final` = 446 files, 722.4 MiB (−52.9% vs baseline); signed installer
-> = 201.1 MiB, SHA-256 `75861e2f…132c1`. Sandbox cleanup (`DefaultBox`) completed.
-> Remaining manual items (real-environment driver/service + uninstaller test,
-> optional cert trust import, real phone functional test) are listed in
-> `docs/installer-rebuild.md`.
+> pack/verify/extract, approved slimming, ASAR pruning/repack (with HTML asset
+> guard), `ELECTRONASARINTEGRITY` patching, a rebuilt admin NSIS installer that
+> restores the vendor `pcsuite_.exe` driver/service install flow and runtime
+> state (config.ini / database / registry / vbs), and local self-signed code
+> signing for `pcsuite.exe`, embedded uninstaller and installer.
+> `work/slim-final` = 459 files, 724.7 MiB (−52.7% vs baseline); signed installer
+> = 201.4 MiB, SHA-256 `91928ef8…af860`. Install → welcome UI → full uninstall
+> verified automatically in Windows Sandbox. Remaining manual items (real phone
+> functional test, Dokan/USB driver uninstall decision, optional cert trust) are
+> listed in `docs/installer-rebuild.md`.
 >
 > This repository is source-only and local-first. It does **not** contain, and
 > must never contain, vivo binaries, installers, extracted vendor files or

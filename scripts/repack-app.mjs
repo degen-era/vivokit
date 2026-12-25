@@ -247,6 +247,21 @@ try {
   }
   const emptyDirsRemoved = removeEmptyDirs(stageDir);
 
+  // Guard: every local script/stylesheet referenced by top-level HTML entry
+  // points (e.g. index.html loading app-modules-note.js directly) must exist.
+  const htmlDir = path.join(stageDir, 'dist', 'electron');
+  for (const htmlName of fs.existsSync(htmlDir) ? fs.readdirSync(htmlDir).filter((n) => n.endsWith('.html')) : []) {
+    const html = fs.readFileSync(path.join(htmlDir, htmlName), 'utf8');
+    const refs = new Set();
+    for (const m of html.matchAll(/(?:src|href)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi)) {
+      const ref = (m[1] || m[2] || m[3] || '').trim();
+      if (!ref || /^(?:[a-z]+:|\/\/|#|data:)/i.test(ref) || ref.includes('${')) continue;
+      refs.add(ref.replace(/^\.\//, '').split('?')[0].split('#')[0]);
+    }
+    const missing = [...refs].filter((ref) => !fs.existsSync(path.join(htmlDir, ...ref.split('/'))));
+    if (missing.length > 0) die(`pruning broke ${htmlName}: missing referenced assets: ${missing.join(', ')}`);
+  }
+
   // Keep only unpacked files that still exist in staging.
   const unpackedList = unpackedActual.map((f) => f.rel).filter((rel) => fs.existsSync(path.join(stageDir, ...rel.split('/')))).sort();
   assertFreshDir(outDir, 'out dir');

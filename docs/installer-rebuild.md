@@ -71,22 +71,33 @@ The modified exe reports `HashMismatch` for its Authenticode signature.
 - Copies the slimmed tree, writes `uninstall-vivokit.exe`, Start Menu folder,
   desktop shortcut and uninstall registration
 - **Restores the original vendor install flow** (recovered by decompressing the
-  vendor NSIS header and inspecting `pcsuite_.exe`):
+  vendor NSIS header and inspecting `pcsuite_.exe`) and creates the runtime
+  state expected by the main process:
+  - `%APPDATA%\pcsuite\config.ini` (`[PCSuite]` PCSuiteVer, PcsuitePath, InstPath,
+    WsUrl, LanguageTag `zh-CN`, LanguageID `2052`, UpgradeFlag, CoverFlag)
+  - `%APPDATA%\pcsuite\database` directory
+  - original registry layout in 32-bit view (`HKLM\SOFTWARE\WOW6432Node\pcsuite`):
+    InstPath, AppData, AppId `com.vivo.pcsuite`, Version, UpdateCount,
+    OsUserName, LanguageID, `StorageDir\path`; plus
+    `WOW6432Node\...\Uninstall\pcsuite`
+  - copies `vivoShellExtensionx64/x86.dll` to `%PROGRAMDATA%\pcsuite\shellextension` and registers them
   - `pcsuite_.exe preinstall`
-  - `regsvr32 /s drivers\plugins\vivoShellExtensionx64.dll` / `x86.dll`
   - `pcsuite_.exe installDrive` (Dokan, USB driver, Everything, VC redist as present)
   - firewall rules via `netsh` for `vdfsServer`, `pcsuite` (tcp 9199),
     `vivoesService_x64/x86`, `adb`, `adb41`, `vivorelay`
   - `pcsuite_.exe postinstall`
   - `pcsuite_.exe repairService` (registers/starts `vivoesService`)
-- `pcsuite_.exe` is retained in the slim tree for this flow; removed-feature
-  driver folders (`drivers/x64/vivoControl`, `drivers/plugins/*/camera`) are
-  pruned so the helper skips remote-control/camera drivers
-- Uninstaller stops/kills app processes, unregisters shell extensions, removes
-  firewall rules, unregisters/stops/deletes `vivoesService`, removes shortcuts
-  and registry keys, removes `$INSTDIR`, and preserves `%APPDATA%\pcsuite`
+- `pcsuite_.exe` and root `vbs/` are retained in the slim tree for this flow;
+  removed-feature driver folders (`drivers/x64/vivoControl`,
+  `drivers/plugins/*/camera`) are pruned so the helper skips
+  remote-control/camera drivers
+- Uninstaller kills `pcsuite.exe` and `adb.exe`, unregisters shell extensions,
+  removes firewall rules, unregisters/stops/deletes `vivoesService`, stops and
+  removes the local `Everything` service (only when its `sc qc` binPath points
+  into `$INSTDIR\drivers\x64\Everything`), removes shortcuts/registry keys,
+  removes `$INSTDIR`, and preserves `%APPDATA%\pcsuite`
 - Built artifact (ignored): `work/dist/vivokit-setup-7.2.1.0-slim.exe`
-  — 201.1 MiB, SHA-256 `75861e2f7bbde729c94a9bb2f623a6202d0a2bece8ec68bddda30ad11eb132c1`
+  — 201.4 MiB, SHA-256 `91928ef86e530ad881df402d85c0c86f15527c457feb04bf3078cb7ca4baf860`
 - Signing build log confirms three signatures with the local certificate:
   staged `pcsuite.exe`, embedded uninstaller (via `!uninstfinalize`), and the
   final installer executable. Note: `work/slim-final/pcsuite.exe` itself remains
@@ -123,32 +134,40 @@ The modified exe reports `HashMismatch` for its Authenticode signature.
      `AppData\Roaming\pcsuite\config.json` + `Crashpad` created
    - Silent uninstall: installed dir and shortcuts removed, no leftover
      processes, `AppData\Roaming\pcsuite\config.json` preserved
-2. Current admin installer (restored flow):
-   - Silent install under Sandboxie succeeded: 447 files, 722.4 MiB under
-     sandboxed `C:\Program Files\vivokit`; all-users Desktop/Start Menu
-     shortcuts and `uninstall-vivokit.exe` present
-   - `pcsuite_.exe` was invoked by the script, but **Sandboxie's Chromium
-     detection injected `--disable-features=PrintCompositorLPAC` into its
-     command line**; `pcsuite_.exe` rejected the extra arg
-     (`not support param :--disable-features=PrintCompositorLPAC`), so its
-     driver/service sub-actions could not be validated inside Sandboxie
-   - Admin NSIS uninstaller exited with code 2 under Sandboxie (self-copy to
-     temp + elevation limitation in sandbox); uninstall behavior of this admin
-     build is not yet verified in a real environment
+2. Current installer — automated **Windows Sandbox** test (mapped folder +
+   `LogonCommand`, real admin, real WMI/registry):
+   - Silent install exit 0: 461 files under `C:\Program Files\vivokit`;
+     `config.ini` updated with Hardware/OS, database dir created;
+     `HKLM\SOFTWARE\WOW6432Node\pcsuite` populated; `vivoesService`,
+     `Everything`, `dokan2` running; shell extensions under
+     `C:\ProgramData\pcsuite\shellextension`; shortcuts present
+   - App launch: 4-5 `pcsuite` processes, `Responding=True`, window title
+     `vivo办公套件`; `PrintWindow` capture shows the welcome UI
+     (`Office Kit / vivo办公套件 / 由此开启`), main log shows DB connections and
+     module init success; no renderer/JS errors
+   - Silent uninstall exit 0: `C:\Program Files\vivokit` removed (no leftover
+     files after killing `adb.exe`), desktop/Start Menu shortcuts removed,
+     `C:\ProgramData\pcsuite\shellextension` removed, `vivoesService` and
+     `Everything` services removed/stopped as expected, `config.ini` preserved,
+     `processes-after` empty. `dokan2` driver remains installed/running
+     (installer does not uninstall the driver package).
+   - Earlier white-screen root causes found & fixed: missing `config.ini`,
+     missing `database` directory, missing `HKLM\SOFTWARE\WOW6432Node\pcsuite`
+     layout, removed runtime `vbs/`, and pruning `app-modules-note.js` which
+     `index.html` loads directly (now guarded by HTML asset check).
 
 ## Remaining manual / decision items
 
-- **Real-environment install test**: run the signed admin installer on a
-  disposable Windows Sandbox/VM and verify `pcsuite_.exe`
-  preinstall/installDrive/postinstall/repairService actually install Dokkan,
-  USB driver, `vivoesService`, shell extensions, firewall rules; then verify
-  uninstall removes them. Sandboxie intercepts `pcsuite_.exe` args and blocks
-  the elevated uninstaller self-copy, so this cannot be automated under
-  Sandboxie.
+- **Functional device test**: need a real phone (USB/Wi-Fi) to verify device
+  connection, file transfer, album/file management UI flows.
+- **Driver uninstall on uninstall (decision)**: `dokan2` (and USB driver) remain
+  installed after uninstall, matching a typical "leave drivers" behavior; decide
+  whether the uninstaller should also remove Dokan/USB drivers.
 - **Trust self-signed cert** (optional, manual): import
   `work/certs/vivokit-codesign.cer` into CurrentUser Root + Trusted Publishers
   to turn signature status from `UnknownError` to `Valid`.
-- **Functional device test**: need a real phone (USB/Wi-Fi) to verify device
-  connection, file transfer, album/file management UI flows.
 - **Packed `node_modules` pruning**: intentionally untouched until runtime
   dependency audit is done (`pinyin`, `pdf-lib`, `jspdf`, `vconsole`, etc.).
+- Known non-fatal log noise after slimming: main process attempts to launch
+  removed `vivoScreen\vivoPreDetector.exe` and reconnect to removed
+  SyncService WS port `9996`; app UI still loads.
